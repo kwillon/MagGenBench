@@ -35,18 +35,22 @@ class FixedHull:
             seen[key] = phase
             self.entries[phase["chemical_system"]].append(phase)
 
-    def diagram(self, system):
-        from pymatgen.analysis.phase_diagram import PDEntry, PhaseDiagram
+    def phase_entries(self, system):
+        from pymatgen.analysis.phase_diagram import PDEntry
         from pymatgen.core import Composition
 
+        phases = [phase for key in sorted(subsystems(system)) for phase in self.entries[key]]
+        return [
+            PDEntry(Composition(phase["composition"]), phase["hull_energy_total_eV"],
+                    attribute={"material_id": phase["material_id"], "entry_id": phase["entry_id"]})
+            for phase in phases
+        ]
+
+    def diagram(self, system):
+        from pymatgen.analysis.phase_diagram import PhaseDiagram
+
         if system not in self.diagrams:
-            phases = [phase for key in sorted(subsystems(system)) for phase in self.entries[key]]
-            entries = [
-                PDEntry(Composition(phase["composition"]), phase["hull_energy_total_eV"],
-                        attribute={"material_id": phase["material_id"], "entry_id": phase["entry_id"]})
-                for phase in phases
-            ]
-            self.diagrams[system] = PhaseDiagram(entries)
+            self.diagrams[system] = PhaseDiagram(self.phase_entries(system))
         return self.diagrams[system]
 
     def evaluate(self, composition, energy_per_atom, *, supplied_total=None, allow_incomplete=False):
