@@ -29,13 +29,16 @@ PILOT_ENERGY_NAME = "pilot_complete_chgnet_energies.sqlite"
 RUN_ENERGY_NAME = "full_chgnet_energies.sqlite"
 
 
-def seeded_cache(root, filename):
-    destination = root / STAGE_DIR / filename
+def seeded_cache(root, filename, output=None):
+    stage3 = root / STAGE_DIR
+    destination = (output or stage3) / filename
     if not destination.exists():
         destination.parent.mkdir(parents=True, exist_ok=True)
-        source_path = root / STAGE_DIR / PILOT_ENERGY_NAME
+        source_path = stage3 / PILOT_ENERGY_NAME
         if filename != RUN_ENERGY_NAME or not source_path.exists():
             source_path = root / OUTPUT_DIR / ENERGY_CACHE
+        if filename == RUN_ENERGY_NAME and destination.parent != stage3 and (stage3 / filename).exists():
+            source_path = stage3 / filename
         with closing(sqlite3.connect(source_path.resolve().as_uri() + "?mode=ro", uri=True)) as source:
             with closing(sqlite3.connect(destination.with_suffix(".partial.sqlite"))) as target:
                 source.backup(target)
@@ -91,7 +94,7 @@ def forward_rows(cache, systems=None):
         yield entry
 
 
-def infer_scope(root, *, scope="full", batch_size=128, limit=None):
+def infer_scope(root, *, scope="full", batch_size=128, limit=None, output=None):
     protocol = frozen_protocol(root)
     runner = CHGNetRunner(device=protocol["device"], threads=protocol["threads"])
     if runner.protocol != protocol:
@@ -101,8 +104,8 @@ def infer_scope(root, *, scope="full", batch_size=128, limit=None):
         path = seeded_cache(root, PILOT_ENERGY_NAME)
     else:
         systems = None
-        path = seeded_cache(root, RUN_ENERGY_NAME)
-    cache = ReferenceCache(root / STAGE_DIR / FULL_CACHE)
+        path = seeded_cache(root, RUN_ENERGY_NAME, output)
+    cache = ReferenceCache(root / STAGE_DIR / FULL_CACHE, read_only=output is not None)
     index = geometry_index(root)
     existing = cached_energies(path, protocol)
     seen = set(geometry_energy_index(index, existing))
@@ -134,8 +137,19 @@ def infer_scope(root, *, scope="full", batch_size=128, limit=None):
             errors += sum("error" in item for item in result.values())
     finally:
         cache.close()
-    print(f"{scope} references: {attempted} new, {initial_reuse} reused, {errors} errors, "
-          f"{time.monotonic() - start:.2f} seconds", flush=True)
+    wall = time.monotonic() - start
+    print(f"{scope} references: {attempted} new, {initial_reuse} reused, {errors} errors, {wall:.2f} seconds", flush=True)
+    if scope == "full" and output is not None:
+        final = geometry_energy_index(index, cached_energies(path, protocol))
+        attempts = output / "reference_inference_runs.jsonl"
+        current = {"geometry_count": len(set(geometry for geometry, _ in index.values())),
+                   "attempted_total": len(final), "successful_total": sum("energy_eV_per_atom" in row for row in final.values()),
+                   "failed_total": sum("error" in row for row in final.values()), "reused_this_run": initial_reuse,
+                   "new_attempts": attempted, "new_errors": errors, "wall_seconds_this_run": wall, "protocol": protocol}
+        with attempts.open("ab") as handle:
+            handle.write(json_bytes(current))
+        current["runs"] = [json.loads(line) for line in attempts.read_bytes().splitlines()]
+        write_json(output / "full_reference_inference_summary.json", current)
 
 
 def pilot_systems(root):
@@ -207,23 +221,26 @@ def score_one(row, hull, *, approximate=False):
     return result
 
 
-def full_hull(root, mode):
-    output = root / STAGE_DIR
-    manifest = json.loads((output / PROVENANCE).read_bytes())
+def full_hull(root, mode, output=None):
+    stage3 = root / STAGE_DIR
+    use_approximate = output is not None and mode == "b"
+    output = output or stage3
+    output.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads((stage3 / PROVENANCE).read_bytes())
     predictions = None
     if mode == "b":
         index = geometry_index(root)
-        raw_predictions = cached_energies(seeded_cache(root, RUN_ENERGY_NAME), frozen_protocol(root))
+        raw_predictions = cached_energies(seeded_cache(root, RUN_ENERGY_NAME, output), frozen_protocol(root))
         by_geometry = geometry_energy_index(index, raw_predictions)
         predictions = {payload: by_geometry[geometry] for payload, (geometry, _) in index.items()
                        if geometry in by_geometry}
     # Bind rows to the exact source snapshot, candidate CSV and energy cache contents.
     signature = hashlib.sha256(json_bytes({
         "mode": mode, "snapshot": manifest["snapshot_payload_sha256"],
-        "coverage": sha256_file(output / "full_reference_inventory.csv"),
+        "coverage": sha256_file(stage3 / "full_reference_inventory.csv"),
         "candidate_geometry": sha256_file(root / OUTPUT_DIR / OUTPUT_NAME),
         "candidate_energies": sha256_file(root / STANDARDIZED_MASTER_PATH),
-        "energies": predictions, "solver": "composition_lp_highs_v1",
+        "energies": predictions, "solver": "composition_lp_highs_v1", "approximate": use_approximate,
     })).hexdigest()
     candidates = list(candidate_rows(root))
     checkpoint = sqlite3.connect(output / "full_hull_results.sqlite")
@@ -234,18 +251,20 @@ def full_hull(root, mode):
     )}
     pending = [row for row in candidates if row["structure_id"] not in results]
     if pending:
-        cache = ReferenceCache(output / FULL_CACHE)
+        cache = ReferenceCache(stage3 / FULL_CACHE, read_only=output != stage3)
         try:
             hull, _ = make_hull(cache, mode, predictions)
         finally:
             cache.close()
-        for row in pending:
-            uid = row["structure_id"]
-            answer = score_one(row, hull)
+        for start in range(0, len(pending), 128):
+            batch = {row["structure_id"]: score_one(row, hull, approximate=use_approximate)
+                     for row in pending[start:start + 128]}
             with checkpoint:
-                checkpoint.execute("INSERT OR IGNORE INTO results VALUES (?,?,?)",
-                                   (signature, uid, json_bytes(answer).decode()))
-            results[uid] = answer
+                checkpoint.executemany("INSERT OR IGNORE INTO results VALUES (?,?,?)",
+                                       ((signature, uid, json_bytes(answer).decode()) for uid, answer in batch.items()))
+            results.update(batch)
+            if (start + len(batch)) % 1024 == 0:
+                print(f"Mode {mode} hull checkpoint: {start + len(batch)}/{len(pending)}", flush=True)
     checkpoint.close()
     fields = list(candidates[0]) + list(RESULT_FIELDS) + ["solver_status", "result_signature"]
     write_stage_csv_atomic(output / f"full_hull_mode_{mode}.csv",
@@ -254,22 +273,33 @@ def full_hull(root, mode):
     print(f"Mode {mode}: {len(candidates)} rows, {len(pending)} new hull evaluations", flush=True)
 
 
-def combined(root):
-    output = root / STAGE_DIR
+def combined(root, output=None):
+    stage4 = output is not None
+    output = output or root / STAGE_DIR
     physical = read_csv(root / OUTPUT_DIR / OUTPUT_NAME)[1]
-    modes = {mode: {row["structure_id"]: row for row in
-                    read_csv(output / f"full_hull_mode_{mode}.csv")[1]} for mode in ("a", "b")}
+    modes = {}
+    for mode in ("a", "b"):
+        mode_rows = read_csv(output / f"full_hull_mode_{mode}.csv")[1]
+        modes[mode] = {row["structure_id"]: row for row in mode_rows}
+        if len(modes[mode]) != len(mode_rows):
+            raise ValueError(f"Duplicate candidate IDs in Mode {mode}")
     ids = {row["structure_id"] for row in physical}
     if any(set(index) != ids for index in modes.values()) or len(ids) != len(physical):
         raise ValueError("Full evaluation and magnetization population IDs differ")
     rows = [dict(row, **{f"mode_{mode}_{key}": index[row["structure_id"]][key]
                          for mode, index in modes.items() for key in (*RESULT_FIELDS, "solver_status")})
             for row in physical]
-    write_stage_csv_atomic(output / "full_physical_evaluation.csv", rows, list(rows[0]))
+    if stage4:
+        from .stage4_validation import enrich_combined
+
+        rows = enrich_combined(root, rows)
+    name = "physical_properties_full.csv" if stage4 else "full_physical_evaluation.csv"
+    write_stage_csv_atomic(output / name, rows, list(rows[0]))
 
 
-def validation_report(root):
-    output = root / STAGE_DIR
+def validation_report(root, output=None):
+    stage4 = output is not None
+    output = output or root / STAGE_DIR
     counts = Counter()
     maximum = Counter()
     for mode in ("a", "b"):
@@ -285,11 +315,16 @@ def validation_report(root):
              "maximum_residual_for_mode": maximum[mode]}
             for (mode, cohort, status, coverage), n in sorted(counts.items())]
     write_stage_csv_atomic(output / "full_coverage_validation.csv", rows, list(rows[0]))
+    if stage4:
+        from .stage4_validation import validate_stage4
+
+        validate_stage4(root, output)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=Path("."))
+    parser.add_argument("--output-dir", type=Path, help="Separate full-run destination using the frozen Stage 3 inputs")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("snapshot")
     infer = sub.add_parser("infer")
@@ -302,20 +337,28 @@ def main():
     sub.add_parser("validate")
     args = parser.parse_args()
     root = args.repo_root
+    output = args.output_dir
+    if output is not None and output.resolve() == (root / STAGE_DIR).resolve():
+        parser.error("--output-dir must differ from the frozen Stage 3 directory")
     if args.command == "snapshot":
-        path, logs = fetch_partition(root / STAGE_DIR)
-        report = report_inventory(root, materialize(root, path, logs))
+        if output is None:
+            path, logs = fetch_partition(root / STAGE_DIR)
+            report = report_inventory(root, materialize(root, path, logs))
+        else:
+            from .stage4_snapshot import verify_snapshot
+
+            report = verify_snapshot(root, output)
         print(f"{report['completed_systems']} completed systems, {report['snapshot_entries']} entries")
     elif args.command == "infer":
         if args.batch_size < 1 or args.limit is not None and args.limit < 1:
             parser.error("limits and batch size must be positive")
-        infer_scope(root, scope=args.scope, batch_size=args.batch_size, limit=args.limit)
+        infer_scope(root, scope=args.scope, batch_size=args.batch_size, limit=args.limit, output=output)
     elif args.command in {"hull-a", "hull-b"}:
-        full_hull(root, args.command[-1])
+        full_hull(root, args.command[-1], output)
     elif args.command == "combine":
-        combined(root)
+        combined(root, output)
     else:
-        validation_report(root)
+        validation_report(root, output)
 
 
 if __name__ == "__main__":

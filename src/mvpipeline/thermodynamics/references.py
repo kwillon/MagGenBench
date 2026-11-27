@@ -73,7 +73,10 @@ def normalize_doc(doc):
 
 
 class ReferenceCache:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, read_only=False):
+        if read_only:
+            self.db = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30)
+            return
         path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(path, timeout=30)
         self.db.executescript("""
