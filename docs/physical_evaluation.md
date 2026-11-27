@@ -316,3 +316,94 @@ $env:PYTHONPATH = (Resolve-Path src).Path
 ../.venv/Scripts/python.exe -m pytest tests -q -p no:cacheprovider --junitxml=../reproduced/physical_evaluation/filter.xml
 Pop-Location
 ```
+
+## Stage 4 full physical evaluation
+
+The full runner reads the frozen Stage 3 snapshot and seeds a separate Stage 4
+reference energy cache. Its commands run from the checkout root and write
+under `reproduced/physical_evaluation/stage4/`. The snapshot command verifies
+the original MP 2026.09.28 `GGA_GGA+U` Parquet, Delta logs, geometry index,
+and normalized SQL payload. Stage 4 leaves the existing pilot outputs,
+candidate energies, magnetization table and manuscript figures in place.
+
+```powershell
+.venv/Scripts/python.exe scripts/analysis/run_stage4_physical_evaluation.py
+.venv/Scripts/python.exe scripts/analysis/run_stage4_physical_evaluation.py --verify-reuse
+.venv/Scripts/python.exe -m mvpipeline.thermodynamics.stage4_statistics
+.venv/Scripts/python.exe scripts/analysis/audit_stage4_physical_inputs.py
+.venv/Scripts/python.exe scripts/analysis/plot_stage4_physical_evaluation.py
+.venv/Scripts/python.exe -m pytest tests -q -p no:cacheprovider --junitxml=reproduced/physical_evaluation/stage4/regression-stage4-final.xml
+.venv/Scripts/python.exe scripts/analysis/report_stage4_physical_evaluation.py
+```
+
+The runner invokes `snapshot`, `hull-a`, `infer --scope full --batch-size 128`,
+`hull-b`, `combine`, and `validate` on the existing module with
+`--output-dir reproduced/physical_evaluation/stage4`. Use
+`--from-step <step>` after a process interruption. The runner exposes the
+isolated `reproduced/physical_evaluation/chgnet_runtime` directory during
+inference when it exists. The historical-compatibility gate uses twenty
+static CHGNet replay controls in all ten cohorts. The pinned reference
+model uses CHGNet 0.4.2, checkpoint 0.3.0, the original legacy graph
+implementation, two CPU threads, and a 6 Å atom graph cutoff.
+
+The completed full run attempted 69,064 unique reference geometries and
+retained 68,975 energies and 89 reference failures. The initial run made
+59,634 new attempts and reused 9,430 checkpoints in 3,928.43 seconds of
+inference wall time on CPU. Its original metrics are preserved in
+`full_reference_inference_initial_summary.json`. For an existing run,
+start at `--verify-reuse` and then run the analyses. Verification refuses
+unresolved hull or reference checkpoint work before starting calculations.
+
+At candidate elemental fractions \(x\), both modes minimize
+\(H(x)=\sum_j w_j E_j\), where \(E_j\) is the eligible reference phase
+energy per atom. The LP constraints are \(w_j\geq 0\),
+\(\sum_j w_j=1\) and \(\sum_j w_j x_j=x\), where \(x_j\) is the
+elemental fraction vector of phase \(j\). The signed hull distance is the
+candidate energy per atom minus \(H(x)\). The screening distance is the
+maximum of zero and the signed distance. Formation energies use the
+elemental ground-state energies in each reference convention. The
+decomposition weights are atomic fractions. Mode A consumes the MP-corrected
+totals. Mode B takes reference single points under the pinned protocol.
+The model comparison uses shared candidate energies and original CIF
+compositions. Training overlap with MP data remains possible.
+
+The combined output retains all 12,281 QC IDs, including missing candidate
+energies and the missing elemental Yb reference. Mode B scores available
+phases in an incomplete pool when all elemental references are present and
+labels the score approximate. These rows are outside the matched complete
+analysis. The validation independently reconstructs the energy and
+composition of each reported decomposition, checks the CHGNet unit
+conversion, and replays a seed-1984 subset. Checkpoint verification reruns
+both hull commands and inference and requires zero new calculations and
+identical hull hashes.
+
+Mode A has 12,138 complete candidates. Mode B has 11,211 complete and
+927 approximate candidates. Both modes retain the same 139 rows with
+missing elemental Yb and four separate rows with missing candidate energies.
+Complete Mode B candidate coverage is 11,211/12,281. Reference-energy
+success instead uses 68,975/69,064.
+
+The primary uncertainty intervals use 1,000 bootstrap samples of exact
+candidate chemical-system clusters with seed 1984, conditional on the fixed
+snapshot and models. The joint grid uses no higher than the screening
+threshold, with a 1e-9 eV/atom numerical tolerance, and at least the
+polarization threshold. The standalone below-threshold fractions use strict
+inequalities. Generated denominators come from distinct IDs in the full QC
+manifests. Upper and lower bounds preserve unresolved cases where observed
+magnetization and, if available, the approximate hull distance permit
+qualification. The physical-only upper sensitivity allows rejected
+structures to qualify. Signed, magnitude, and clipped polarization are
+separate representations. Their predicted values are based on a
+composition-only moment model.
+
+The Base versus FT or Refined analysis reports adapted-minus-base shifts.
+Magnetic medians use the QC populations. The two hull evaluators use the
+same complete candidates within each cohort. The contrasts describe
+population shifts. A separate Stage 5 plan covers the proposed CrystalFormer
+formula corrections and the checks required before updating downstream metrics.
+
+See the generated `stage4_report.md` for measured runtime, reference and
+candidate coverage, ten-cohort results, and known limitations. The generated
+`methods_draft.md` and `results_draft.md` give concise English draft text.
+Research PDFs, PNG previews, and their source CSVs are written under the Stage 4
+`figures/` directory.
