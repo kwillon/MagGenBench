@@ -106,6 +106,7 @@ MatterGen and Con-CDVAE fine-tuned sets represent magnetic-material adaptation. 
 Frozen Analysis v1 remains available as a historical reproducibility surface. Its scientific contracts, checksums, and original outputs are preserved, but it is not the current endpoint of the repository.
 
 Scientific interpretation constraints are documented in [`docs/SCIENTIFIC_CONVENTIONS.md`](docs/SCIENTIFIC_CONVENTIONS.md).
+The [physical evaluation guide](docs/physical_evaluation.md) describes the predicted magnetization calculation and the thermodynamic reference audit.
 
 ## Repository Layout
 
