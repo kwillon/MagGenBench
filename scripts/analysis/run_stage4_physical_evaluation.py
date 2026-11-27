@@ -12,6 +12,7 @@ from pathlib import Path
 from mvpipeline.enrichment.standardized import sha256_file
 from mvpipeline.magnetism.physical_batch import OUTPUT_DIR
 from mvpipeline.thermodynamics.download import write_json
+from mvpipeline.thermodynamics.full_run import CACHE_ONLY_ENV
 
 STEPS = {
     "snapshot": ["snapshot"],
@@ -43,6 +44,15 @@ def main():
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
     paths = [output / f"full_hull_mode_{mode}.csv" for mode in ("a", "b")]
     original = {path.name: sha256_file(path) for path in paths} if args.verify_reuse else None
+    if args.verify_reuse:
+        env[CACHE_ONLY_ENV] = "1"
+        initial = output / "full_reference_inference_initial_summary.json"
+        if not initial.exists():
+            summary = (output / "full_reference_inference_summary.json").read_bytes()
+            if json.loads(summary)["new_attempts"] == 0:
+                raise RuntimeError("Cannot identify the original full inference summary")
+            with initial.open("xb") as handle:
+                handle.write(summary)
     replay_counts = {}
     with (output / "full_run.log").open("a", encoding="utf-8", buffering=1) as log:
         for step in steps[start:end + 1]:

@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sqlite3
 import time
 from collections import Counter
@@ -27,6 +28,7 @@ from .references import ReferenceCache, json_bytes, subsystems
 
 PILOT_ENERGY_NAME = "pilot_complete_chgnet_energies.sqlite"
 RUN_ENERGY_NAME = "full_chgnet_energies.sqlite"
+CACHE_ONLY_ENV = "MAGGENBENCH_REQUIRE_CACHE_REUSE"
 
 
 def seeded_cache(root, filename, output=None):
@@ -110,6 +112,10 @@ def infer_scope(root, *, scope="full", batch_size=128, limit=None, output=None):
     existing = cached_energies(path, protocol)
     seen = set(geometry_energy_index(index, existing))
     initial_reuse = len(seen)
+    if os.environ.get(CACHE_ONLY_ENV) == "1":
+        if scope != "full" or limit is not None or len(seen) != len({key for key, _ in index.values()}):
+            cache.close()
+            raise RuntimeError("Cache-only verification found pending reference geometries")
     batch = []
     attempted = 0
     errors = 0
@@ -250,6 +256,9 @@ def full_hull(root, mode, output=None):
         "SELECT uid,payload FROM results WHERE signature=?", (signature,)
     )}
     pending = [row for row in candidates if row["structure_id"] not in results]
+    if pending and os.environ.get(CACHE_ONLY_ENV) == "1":
+        checkpoint.close()
+        raise RuntimeError(f"Cache-only verification found {len(pending)} pending Mode {mode} hulls")
     if pending:
         cache = ReferenceCache(stage3 / FULL_CACHE, read_only=output != stage3)
         try:
