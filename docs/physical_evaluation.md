@@ -284,6 +284,11 @@ and the four independently verified CHGNet graph failures.
 
 ## Regression evidence
 
+Stage 3 adds a version-pinned bulk reference inventory, an exact LP solver
+for high-dimensional compositions, a paired complete-pool sensitivity
+experiment and resumable commands for both full-run modes.
+[Full-run protocol and commands](physical_evaluation_full_run.md)
+
 The main suite yielded 420 passed and 16 failed before the change, then 438
 passed and the same 16 failed after it. The 18 added cases cover analytical
 SI conversion, zero and invalid inputs, formula normalization and occupancy,
