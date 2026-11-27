@@ -136,7 +136,7 @@ versioned, coverage-audited thermodynamic phase inventory. The local Figure
 4D DFT table provides magnetic moments and labels without compatible total
 energies. The audit ran offline with zero MP API requests.
 
-## Hull pilot plan
+## Hull pilot protocol
 
 1. Acquire a small, versioned reference snapshot for the pilot using an
    authorized MP account or a compatible exported dataset. Record the database
@@ -202,6 +202,86 @@ construction independently in the pilot. Any approved full run should use
 versioned reference and phase-diagram caches, resumable per-structure records
 and explicit coverage and failure statistics.
 
+### Executed pilot
+
+Run from the checkout root. The magnetization CSV and initial audit are read
+from the completed first-stage run. The first command writes the pilot
+manifest once. The online downloader reads the key only from the process
+environment. It materializes atomic structures and versioned corrected entries
+from the MP thermo endpoint. The historical formula/lattice cache lacks
+these inputs.
+
+```powershell
+.venv/Scripts/python.exe -m mvpipeline.thermodynamics.download --inventory-only
+.venv/Scripts/python.exe -m mvpipeline.thermodynamics.download --batch-size 60
+.venv/Scripts/python.exe -m mvpipeline.thermodynamics.pilot --infer --reference-limit 1200 --site-limit 80 --threads 2
+.venv/Scripts/python.exe scripts/analysis/audit_dxmag_formula_units.py
+.venv/Scripts/python.exe scripts/analysis/report_physical_composition_impact.py
+.venv/Scripts/python.exe scripts/analysis/report_thermodynamic_pilot.py
+```
+
+The pilot separates 150 primary candidates from 14 diagnostic rows. It
+retrieved 9,400 entries using 155 API requests against release `2026.09.28`.
+The 4,348 subsystem queries include the explicit successful empty queries.
+The response requires a calculation identity and a thermodynamic energy match
+after honoring the serialized correction. The downloader validates page counts
+and IDs, rechecks the database version before checkpointing batches and
+stores structure, phase, correction and retrieval provenance in SQLite.
+
+The model runtime used CHGNet `0.4.2`, checkpoint `0.3.0`, PyTorch
+`2.15.0+cpu` and pymatgen `2026.10.24`. The Windows build omitted the
+optional Cython graph extension and used CHGNet's upstream Python graph
+implementation. The published package source and unmodified checkpoint
+were checked by SHA-256. Twenty candidate single points replay the frozen
+predictions across all cohorts within `2e-5` eV/atom. Both modes reuse the
+frozen candidate energies after this gate. The reference inference cache is
+keyed by the structure hash and the checkpoint/runtime protocol.
+[Upstream graph implementation](https://github.com/CederGroupHub/chgnet/blob/v0.4.2/chgnet/graph/converter.py)
+
+The primary paired subset covers 144 candidates, including 35 with all
+downloaded MP structures evaluated in both modes. The other 109 Mode B
+distances are approximate under the reference inference budget. Both modes
+withheld six primary results, three for missing Yb elemental references and
+three for the six-element pilot complexity cap. The 14 diagnostics remain
+outside the primary aggregate. Signed distances, reference flags, products,
+atomic-fraction coefficients, and failures remain in the candidate tables.
+The `pilot_report.md` and `pilot_statistics.json` artifacts record the
+main and complete-case statistics, per-cohort results, and stable-only
+sensitivity check. MP/CHGNet alignment on paired reference structures measures
+model bias on that reference sample and may include MPtrj training overlap.
+
+With the two SQLite caches, pilot manifest, reference manifest and
+`chgnet_pilot_protocol.json` available, the following commands regenerate
+the scientific tables without an API key, API access, or a CHGNet runtime.
+Keep the pinned versions of pymatgen, NumPy and SciPy for exact reproduction.
+The `reference_manifest.json` checksums bind the pilot rows and canonical
+cached reference snapshot. The report reads the local DXMag evidence JSONs.
+
+```powershell
+.venv/Scripts/python.exe -m mvpipeline.thermodynamics.download --offline
+.venv/Scripts/python.exe -m mvpipeline.thermodynamics.pilot
+.venv/Scripts/python.exe scripts/analysis/report_thermodynamic_pilot.py
+```
+
+The [official DXMag June 2025 archive](https://www.nims.go.jp/group/spintheory/database/versions/)
+has 791 negative values in `total magnetization (muB/f.u.)`. The cell and
+per-formula-unit columns equal the published composition conversion for all
+56,194 finite nonzero pairs. Of these cells, 18,108 use one formula unit
+and 38,086 use two. The inputs measure signed net
+moment under the source spin convention. Raw regressions and their signed
+magnetization conversions retain this target. Spin orientation and magnetic
+ordering remain undetermined. The DXMag audit JSONs record
+the public release and checks, while the repository's donor provenance
+continues to describe the model target.
+
+CrystalFormer Base metadata preserve the same element sets but give 582
+different atomic-fraction vectors and 456 proportional whole-cell formulas.
+At fixed QC and space groups, the raw metadata gives 720 distinct formula
+keys and 939 formula/space-group pairs, against 752 and 941 from parsed CIFs.
+The compound-class labels agree in the controlled comparison. See the
+generated `composition_discrepancy_impact.md` for downstream dependencies
+and the four independently verified CHGNet graph failures.
+
 ## Regression evidence
 
 The main suite yielded 420 passed and 16 failed before the change, then 438
@@ -215,6 +295,12 @@ the separately configured CIFMagFilter package. Running CIFMagFilter from
 its own directory with `PYTHONPATH=src` yielded 31 passed.
 `baseline.xml`, `baseline-main.xml`, `regression-main.xml` and `filter.xml`
 are in the local `reproduced/physical_evaluation/` directory.
+
+The thermodynamic pilot adds nine passing tests. The final main suite has
+447 passes and the original 16 failures, with identical failing test IDs.
+See `regression-thermodynamics-final.xml`. An offline pilot pass reproduced
+the case manifest, reference manifest, hull and comparison CSVs, coverage,
+alignment CSV, statistics JSON, and original magnetization CSV byte for byte.
 
 ```powershell
 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --junitxml=reproduced/physical_evaluation/baseline.xml
