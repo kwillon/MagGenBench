@@ -13,7 +13,7 @@ from mvpipeline.analysis.figure5_overlap import (
 )
 from mvpipeline.enrichment.standardized import read_csv, sha256_file
 from mvpipeline.magnetism.physical import BOHR_MAGNETON_A_M2, VACUUM_PERMEABILITY_H_PER_M
-from mvpipeline.thermodynamics.stage4_statistics import BITOL, generation_budgets
+from mvpipeline.thermodynamics.stage4_statistics import BITOL, generation_budgets, quantiles
 
 ROOT = Path(".")
 BASE = ROOT / "reproduced/physical_evaluation"
@@ -198,6 +198,22 @@ def bias_groups(paired):
     return pd.DataFrame(rows)
 
 
+def matched_distributions(paired):
+    distributions = []
+    selection = []
+    for cohort, rows in [("all", paired), *paired.groupby(COHORT)]:
+        for mode in MODES:
+            for variant, column in (("signed", signed(mode)), ("screening", screen(mode))):
+                distributions.append({COHORT: cohort, "mode": mode, "variant": variant, "n": len(rows),
+                                      **quantiles((1000 * rows[column]).tolist())})
+        for policy in ("include", "exclude"):
+            a, b = (yield_masks(rows, mode, policy == "exclude")[0] for mode in MODES)
+            selection.append({COHORT: cohort, "negative_signed_policy": policy, "n": len(rows),
+                              "both": int((a & b).sum()), "only_a": int((a & ~b).sum()),
+                              "only_b": int((b & ~a).sum()), "neither": int((~a & ~b).sum())})
+    return pd.DataFrame(distributions), pd.DataFrame(selection)
+
+
 def weighted_medians(weights, values):
     order = np.argsort(values, kind="stable")
     cumulative = weights[:, order].cumsum(axis=1)
@@ -274,6 +290,9 @@ def main():
                       data[field("b", "calculation_status")].eq("ok")].copy()
     check(len(paired) == 11211 and paired[POL].notna().all(), "Unexpected common complete population")
     save(joint_comparison(data, paired, budgets), "joint_complete_comparison")
+    distributions, selection = matched_distributions(paired)
+    save(distributions, "matched_hull_distributions_meV_per_atom")
+    save(selection, "matched_joint_selection")
     save(bias_groups(paired), "signed_bias_strata")
     save(bootstrap_shifts(paired), "population_shift_confidence")
     save(overlap_comparison(paired), "figure5_physical_overlap")

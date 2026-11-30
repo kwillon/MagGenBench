@@ -407,3 +407,20 @@ candidate coverage, ten-cohort results, and known limitations. The generated
 `methods_draft.md` and `results_draft.md` give concise English draft text.
 Research PDFs, PNG previews, and their source CSVs are written under the Stage 4
 `figures/` directory.
+
+## Final validation and publication previews
+
+Use complete-reference Mode B as the primary internal ML screen. Candidate
+and reference energies use the same static CHGNet protocol. Mode A is the
+supplementary comparison to the MP GGA/GGA+U reference energy convention.
+Report both the common 11,211 complete cases and mode-specific coverage.
+The signed distance retains values below the fixed reference hull. The
+nonnegative screening distance is used for screening thresholds and
+explicitly labeled in plots. A signed negative value alone does not establish
+stability, and DXMag conversion gives predicted magnetization and
+polarization for the stored cell.
+
+The [final validation report](final_physical_validation.md) gives the
+scientific checks, coverage-aware comparison, and reproduction commands for
+the separate Figure 1 and Figure 5 preview directory. See the
+[proposed captions and short B2 text](final_physical_manuscript_notes.md).
