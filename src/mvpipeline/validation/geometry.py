@@ -47,6 +47,25 @@ class GeometryOutcome:
     details: Dict[str, Any]
 
 
+def minimum_periodic_distance(struct: Structure) -> float:
+    """Return the nearest distinct site or nonzero periodic image in Å."""
+    distances = struct.distance_matrix.copy()
+    np.fill_diagonal(distances, np.inf)
+    nearest_site = float(np.min(distances, initial=np.inf))
+    periodic_lengths = [length for length, periodic in zip(struct.lattice.abc, struct.pbc) if periodic]
+    if not periodic_lengths:
+        return nearest_site
+    # A periodic basis vector is an upper bound. A shorter image can be a
+    # combination of basis vectors, particularly in a skew cell.
+    radius = min(nearest_site, *periodic_lengths)
+    if radius == 0:
+        return nearest_site
+    images = struct.lattice.get_points_in_sphere([[0, 0, 0]], [0, 0, 0], radius + 1e-8, zip_results=False)
+    image_distances = images[1]
+    nearest_image = float(np.min(image_distances[image_distances > 0], initial=np.inf))
+    return min(nearest_site, nearest_image)
+
+
 def geometry_validate(struct: Structure, cfg: PipelineConfig) -> GeometryOutcome:
     """
     Выполняет геометрическую и физическую валидацию структуры.
@@ -111,15 +130,7 @@ def geometry_validate(struct: Structure, cfg: PipelineConfig) -> GeometryOutcome
     # объём на атом (Å³/atom)
     vpa = struct.volume / n_atoms if n_atoms else 0.0
 
-    # матрица расстояний между всеми парами атомов
-    dm = struct.distance_matrix
-
-    # заменяем диагональ большим числом,
-    # чтобы не учитывать расстояние атома до самого себя (=0)
-    np.fill_diagonal(dm, 1e9)
-
-    # минимальное расстояние между разными атомами
-    dmin = float(np.min(dm))
+    dmin = minimum_periodic_distance(struct)
 
     # базовые дескрипторы для отчёта
     details = {
