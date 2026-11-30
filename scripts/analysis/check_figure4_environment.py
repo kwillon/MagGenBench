@@ -6,8 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from cifmagfilter.cli import extract
-from cifmagfilter.model import CIFMagFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,6 +26,9 @@ def main():
     parser.add_argument("--label", default="core_2026_10_16")
     parser.add_argument("--selection", choices=("smoke", "boundary", "quantiles"), default="smoke")
     args = parser.parse_args()
+    from cifmagfilter.cli import extract
+    from cifmagfilter.model import CIFMagFilter
+
     base = args.base.resolve()
     output = base / "environment_sensitivity" / args.label
     if args.selection == "smoke":

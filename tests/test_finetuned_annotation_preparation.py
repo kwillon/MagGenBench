@@ -5,6 +5,8 @@ import pytest
 
 from mvpipeline.annotations.finetuned import (
     CONCDVAE_FINETUNED,
+    CRYSTALFORMER_FINETUNED,
+    CRYSTALLM_FINETUNED,
     FINETUNED_ANNOTATION_FIELDS,
     FINETUNED_COHORTS,
     MATTERGEN_FINETUNED,
@@ -41,8 +43,10 @@ def input_row(
 
 def test_finetuned_cohort_configurations_are_exact():
     assert tuple(FINETUNED_COHORTS) == (
+        "crystalformer-finetuned",
         "mattergen-finetuned",
         "concdvae-finetuned",
+        "crystallm-finetuned",
     )
 
     assert MATTERGEN_FINETUNED.input_path == Path(
@@ -88,6 +92,22 @@ def test_finetuned_cohort_configurations_are_exact():
     assert CONCDVAE_FINETUNED.pass_label == (
         "PHASE5B_CONCDVAE_ANNOTATIONS: PASSED"
     )
+
+    for cohort, slug, model, short, run_uid in (
+        (CRYSTALFORMER_FINETUNED, "crystalformer", "CrystalFormer", "cf_ft", "cf_repr_ft_v1"),
+        (CRYSTALLM_FINETUNED, "crystallm", "CrystaLLM", "cllm_ft", "crystallm_finetuned_lr5e-4_step275_seed1337_20x100"),
+    ):
+        source = f"{slug}_finetuned"
+        assert FINETUNED_COHORTS[f"{slug}-finetuned"] is cohort
+        assert cohort.input_path == Path(f"outputs/{source}/all_structures.csv")
+        assert cohort.adapted_output_path == Path(f"tables/03_features/phase5b_{source}_with_classes.csv")
+        assert cohort.enriched_output_path == Path(f"tables/04_magnetic_screening/phase5b_{source}_enrichment_annotations.csv")
+        assert cohort.sample_uid_prefix == f"{slug}_ft__"
+        assert cohort.model_name == f"{model}-finetuned"
+        assert cohort.model_short == short
+        assert cohort.run_uid == run_uid
+        assert cohort.expected_total == 2000
+        assert cohort.pass_label == f"PHASE5B_{slug.upper()}_ANNOTATIONS: PASSED"
 
 
 def test_finetuned_preparation_preserves_order_fields_and_ids(tmp_path):

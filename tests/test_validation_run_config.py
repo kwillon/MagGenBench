@@ -1,9 +1,11 @@
+import re
 from pathlib import Path
 
 import pytest
 
 from mvpipeline.validation.run_config import (
     CONCDVAE_FINETUNED_VALIDATION,
+    CRYSTALLM_FINETUNED_VALIDATION,
     CRYSJEPA_BASE_VALIDATION,
     CRYSJEPA_REFINED_VALIDATION,
     MATTERGEN_FINETUNED_VALIDATION,
@@ -49,6 +51,20 @@ EXPECTED_ARGV = {
         "Con-CDVAE-finetuned",
         "--no-pretty",
     ),
+    "crystallm-finetuned": (
+        MVP,
+        "--input-dir",
+        "samples/crystallm_finetuned_cifs",
+        "--out-dir",
+        "outputs/crystallm_finetuned",
+        "--train-reference",
+        "datasets/mattergen/train_reference.csv",
+        "--thresholds",
+        "config/thresholds.yaml",
+        "--model-name",
+        "CrystaLLM-finetuned",
+        "--no-pretty",
+    ),
     "crysjepa-base": (
         MVP,
         "--input-dir",
@@ -80,6 +96,13 @@ EXPECTED_ARGV = {
 }
 
 
+def native_expected_argv(key):
+    expected = list(EXPECTED_ARGV[key])
+    for index in (2, 4, 6, 8):
+        expected[index] = str(Path(expected[index]))
+    return tuple(expected)
+
+
 def wrapper_text(path):
     repo_root = Path(__file__).resolve().parents[1]
     return (repo_root / path).read_text(encoding="utf-8")
@@ -89,12 +112,14 @@ def test_validation_cohort_registry_is_exact():
     assert tuple(VALIDATION_COHORTS) == (
         "mattergen-finetuned",
         "concdvae-finetuned",
+        "crystallm-finetuned",
         "crysjepa-base",
         "crysjepa-refined",
     )
 
     assert VALIDATION_COHORTS["mattergen-finetuned"] is MATTERGEN_FINETUNED_VALIDATION
     assert VALIDATION_COHORTS["concdvae-finetuned"] is CONCDVAE_FINETUNED_VALIDATION
+    assert VALIDATION_COHORTS["crystallm-finetuned"] is CRYSTALLM_FINETUNED_VALIDATION
     assert VALIDATION_COHORTS["crysjepa-base"] is CRYSJEPA_BASE_VALIDATION
     assert VALIDATION_COHORTS["crysjepa-refined"] is CRYSJEPA_REFINED_VALIDATION
 
@@ -118,6 +143,11 @@ def test_validation_cohort_configurations_preserve_current_paths_and_models():
     assert CONCDVAE_FINETUNED_VALIDATION.model_name == "Con-CDVAE-finetuned"
     assert CONCDVAE_FINETUNED_VALIDATION.refuse_existing_output is False
 
+    assert CRYSTALLM_FINETUNED_VALIDATION.input_dir == Path("samples/crystallm_finetuned_cifs")
+    assert CRYSTALLM_FINETUNED_VALIDATION.out_dir == Path("outputs/crystallm_finetuned")
+    assert CRYSTALLM_FINETUNED_VALIDATION.model_name == "CrystaLLM-finetuned"
+    assert CRYSTALLM_FINETUNED_VALIDATION.refuse_existing_output is True
+
     assert CRYSJEPA_BASE_VALIDATION.input_dir == Path("samples/crysjepa_base_cifs")
     assert CRYSJEPA_BASE_VALIDATION.out_dir == Path("outputs/crysjepa_base")
     assert CRYSJEPA_BASE_VALIDATION.model_name == "Crys-JEPA-Base"
@@ -136,13 +166,13 @@ def test_validation_cohort_configurations_preserve_current_paths_and_models():
 
 
 def test_validation_argv_matches_original_wrappers():
-    for key, expected in EXPECTED_ARGV.items():
+    for key in EXPECTED_ARGV:
         assert (
             build_validation_argv(
                 get_validation_cohort(key),
                 mvp_executable=MVP,
             )
-            == expected
+            == native_expected_argv(key)
         )
 
 
@@ -163,7 +193,7 @@ def test_run_validation_command_uses_cwd_env_check_true_and_runner():
     assert result == "completed"
     assert calls == [
         (
-            EXPECTED_ARGV["mattergen-finetuned"],
+            native_expected_argv("mattergen-finetuned"),
             Path("/repo"),
             validation_environment(repo_root=Path("/repo")),
             True,
@@ -174,7 +204,8 @@ def test_run_validation_command_uses_cwd_env_check_true_and_runner():
 def test_crysjepa_existing_output_guard_is_preserved(tmp_path):
     (tmp_path / "outputs" / "crysjepa_base").mkdir(parents=True)
 
-    with pytest.raises(RuntimeError, match="Refusing to overwrite outputs/crysjepa_base"):
+    expected_message = f"Refusing to overwrite {Path('outputs/crysjepa_base')}"
+    with pytest.raises(RuntimeError, match=f"^{re.escape(expected_message)}$"):
         run_validation_command(
             CRYSJEPA_BASE_VALIDATION,
             repo_root=tmp_path,
@@ -192,6 +223,10 @@ def test_wrapper_defaults_and_delegation_are_exact():
         "concdvae-finetuned": (
             "runs/validation/concdvae_finetuned/run_validation.sh",
             MAIN_ROOT,
+        ),
+        "crystallm-finetuned": (
+            "runs/validation/crystallm_finetuned/run_validation.sh",
+            '$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)',
         ),
         "crysjepa-base": (
             "runs/validation/crysjepa_base/run_validation.sh",
@@ -229,6 +264,7 @@ def test_semantic_validation_run_paths_replace_old_active_paths():
     new_paths = [
         repo_root / "runs" / "validation" / "mattergen_finetuned" / "run_validation.sh",
         repo_root / "runs" / "validation" / "concdvae_finetuned" / "run_validation.sh",
+        repo_root / "runs" / "validation" / "crystallm_finetuned" / "run_validation.sh",
         repo_root / "runs" / "validation" / "crysjepa_base" / "run_validation.sh",
         repo_root / "runs" / "validation" / "crysjepa_refined" / "run_validation.sh",
     ]
