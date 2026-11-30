@@ -111,8 +111,7 @@ def source_layout(stat,dft):
     return page.rect,frames,colors,branch_colors,geometry(abars,a),geometry(dbars,d)
 
 
-def combined_figure(output,dpi=180):
-    data=ROOT/'tables/figure_sources/figure4'
+def read_selected_statistics(data):
     stat=pd.read_csv(data/'figure_statistics.csv').set_index('dataset').loc[list(ORDER)]
     # Use the audited readbacks of the selected artwork, not the numerically
     # different historical recalculation (notably bootstrap bounds/FT quantiles).
@@ -120,10 +119,22 @@ def combined_figure(output,dpi=180):
     for row in readback.itertuples():
         if row.panel in ('A','B','C') and row.metric in stat.columns:
             stat.loc[row.dataset,row.metric]=row.original_pdf_readback
+    return stat
+
+
+def combined_figure(output,dpi=180,*,preview_statistics=None):
+    data=ROOT/'tables/figure_sources/figure4'
+    stat=read_selected_statistics(data)
     # Reuse the already selected DFT summary, including its Wilson bounds.
     # No moments, labels, thresholds or confidence intervals are recomputed here.
     dft=pd.read_csv(data/'Figure4D_summary.csv').set_index('dataset').loc[list(DFT_ORDER)]
     page,frames,colors,branch_colors,ageom,dgeom=source_layout(stat,dft)
+    if preview_statistics is not None:
+        updated=pd.read_csv(preview_statistics).set_index('dataset')
+        if (not updated.index.equals(stat.index) or not updated.columns.equals(stat.columns)
+                or not np.isfinite(updated.to_numpy()).all()):
+            raise ValueError('Preview statistics must match selected Figure 4 cohorts and fields')
+        stat=updated
     apply_ebrima_typography()
     plt.rcParams.update({'font.size':9,'axes.labelsize':10,'xtick.labelsize':9,
                          'ytick.labelsize':8.5,'axes.spines.top':False,'axes.spines.right':False,
@@ -214,6 +225,9 @@ def combined_figure(output,dpi=180):
             'titles':list(TITLES),'font':'Ebrima Regular','title_size_pt':14.5,
             'source_numeric_comparison':'PASS','dft_recalculated':False,
             'legend_title_overlap':False,'vector_pdf':True}
+    if preview_statistics is not None:
+        report['preview_statistics_sha256']=hashlib.sha256(Path(preview_statistics).read_bytes()).hexdigest()
+        report['source_numeric_comparison']='PASS for the original artwork layout reference. Preview replaces audited statistics.'
     (output/'figure4_panel_titles_verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps(report,indent=2))
 

@@ -33,8 +33,8 @@ def add_bar_value_labels(ax,bars,strings,*,color='black',fontsize=8.8):
     return labels
 
 
-def polish_figure6_bar_layout(source,output,*,summary_path=None):
-    """Retain A/B verbatim; redraw C/D at the same positions with a label gutter."""
+def polish_figure6_bar_layout(source,output,*,summary_path=None,reference_summary_path=None,top_preview_path=None):
+    """Redraw C/D using the source geometry. Optionally compose refreshed A/B."""
     import pymupdf as fitz
     import matplotlib
     matplotlib.use('Agg')
@@ -46,6 +46,11 @@ def polish_figure6_bar_layout(source,output,*,summary_path=None):
     data_hash=hashlib.sha256(summary_path.read_bytes()).hexdigest()
     with summary_path.open(encoding='utf-8',newline='') as f:
         summary={r['analysis_cohort']:r for r in csv.DictReader(f)}
+    if reference_summary_path:
+        with Path(reference_summary_path).open(encoding='utf-8',newline='') as f:
+            reference={r['analysis_cohort']:r for r in csv.DictReader(f)}
+    else:
+        reference=summary
     cohorts=['mattergen_baseline','mattergen_finetuned','concdvae_baseline','concdvae_finetuned',
              'crystalformer_baseline','crystalformer_finetuned','crystallm_baseline','crystallm_finetuned',
              'crysjepa_base','crysjepa_refined']
@@ -59,8 +64,8 @@ def polish_figure6_bar_layout(source,output,*,summary_path=None):
     drawings=page.get_drawings()
     # Original frame coordinates and bar colors are read from the actual selected
     # figure, avoiding substitutions from historical palette modules.
-    frames=sorted([d['rect'] for d in drawings if d['fill']==(1.,1.,1.) and
-                   d['rect'].y0>boundary and d['rect'].width>300 and d['rect'].height>100],key=lambda r:r.x0)
+    frames=sorted({tuple(d['rect']):d['rect'] for d in drawings if d['fill']==(1.,1.,1.) and
+                   d['rect'].y0>boundary and d['rect'].width>300 and d['rect'].height>100}.values(),key=lambda r:r.x0)
     assert len(frames)==2,frames
     apply_ebrima_typography()
     fig=plt.figure(figsize=(width/72,(height-boundary)/72),dpi=150,facecolor='white')
@@ -69,12 +74,14 @@ def polish_figure6_bar_layout(source,output,*,summary_path=None):
             ('unique_formula_percent','unique_formula_sg_percent'),
             ('n_unique_formula','n_unique_formula_sg'),
             ('C  Unique reduced formulas','D  Unique formula–space group pairs'))):
-        raw=sorted([d for d in drawings if d['fill'] is not None and d['fill']!=(1.,1.,1.) and
+        # The composed PDF retains the older layer under the visible bars.
+        # Drawing order selects the visible rectangle for each vertical slot.
+        raw=sorted({round(d['rect'].y0,4):d for d in drawings if d['fill'] is not None and d['fill']!=(1.,1.,1.) and
                     len(d['items'])==1 and d['items'][0][0]=='re' and
-                    abs(d['rect'].x0-frame.x0)<.02 and 5<d['rect'].height<30 and frame.contains(d['rect'])],key=lambda d:d['rect'].y0)
+                    abs(d['rect'].x0-frame.x0)<.02 and 5<d['rect'].height<30 and frame.contains(d['rect'])}.values(),key=lambda d:d['rect'].y0)
         assert len(raw)==10,len(raw)
         values=[float(summary[c][metric]) for c in cohorts]
-        ratios=[r['rect'].width/v for r,v in zip(raw,values)]
+        ratios=[r['rect'].width/float(reference[c][metric]) for r,c in zip(raw,cohorts)]
         assert np.ptp(ratios)<1e-4,'Stored values disagree with the original bar geometry'
         old_limit=frame.width/np.mean(ratios)
         centers=[(r['rect'].y0+r['rect'].y1)/2 for r in raw]
@@ -118,15 +125,22 @@ def polish_figure6_bar_layout(source,output,*,summary_path=None):
     upper_doc=fitz.open(stream=original.tobytes(),filetype='pdf')
     upper_doc[0].add_redact_annot(fitz.Rect(0,boundary,width,height),fill=False)
     upper_doc[0].apply_redactions(images=0,graphics=0)
-    new_page.show_pdf_page(upper,upper_doc,0,clip=upper,keep_proportion=False)
+    if top_preview_path:
+        with fitz.open(top_preview_path) as preview:
+            new_page.show_pdf_page(upper,preview,0,keep_proportion=True)
+    else:
+        new_page.show_pdf_page(upper,upper_doc,0,clip=upper,keep_proportion=False)
     new_page.show_pdf_page(fitz.Rect(0,boundary,width,height),bottom,0,keep_proportion=False)
     result.save(output,garbage=4,deflate=True)
     final=fitz.open(output)
     before_pixels=page.get_pixmap(matrix=fitz.Matrix(2,2),clip=upper).samples
     after_pixels=final[0].get_pixmap(matrix=fitz.Matrix(2,2),clip=upper).samples
-    assert before_pixels==after_pixels,'Figure 6 A/B changed during composition'
-    assert _numeric_tokens(page.get_text())==_numeric_tokens(final[0].get_text()),'Figure 6 numerical labels changed'
+    if not top_preview_path:
+        assert before_pixels==after_pixels,'Figure 6 A/B changed during composition'
+    if not top_preview_path and reference_summary_path is None:
+        assert _numeric_tokens(page.get_text())==_numeric_tokens(final[0].get_text()),'Figure 6 numerical labels changed'
     assert hashlib.sha256(summary_path.read_bytes()).hexdigest()==data_hash
     for document in (final,result,bottom,upper_doc,original):document.close()
-    return dict(panels=audit,upper_AB_render_identical=True,numeric_tokens_unchanged=True,
-                source_sha256=data_hash,all_values_order_and_colors_preserved=True)
+    return dict(panels=audit,upper_AB_render_identical=before_pixels==after_pixels,
+                numeric_tokens_unchanged=not top_preview_path and reference_summary_path is None,
+                source_sha256=data_hash,all_values_order_and_colors_preserved=reference_summary_path is None)

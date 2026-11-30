@@ -127,8 +127,8 @@ def _aggregate_original_categories(table: pd.DataFrame) -> pd.DataFrame:
     return aggregated.loc[:, ORIGINAL_CLASS_ORDER]
 
 
-def main() -> None:
-    table = pd.read_csv(INPUT_CSV).set_index("analysis_cohort")
+def main(input_csv=INPUT_CSV, output_dir=OUTPUT_DIR) -> None:
+    table = pd.read_csv(input_csv).set_index("analysis_cohort")
     table = table.astype(float)
     distribution = _aggregate_original_categories(
         table.reindex(ORIGINAL_MODEL_ORDER)
@@ -209,25 +209,26 @@ def main() -> None:
         ax.set_facecolor("white")
         ax.tick_params(axis="both", labelsize=8)
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
     prepare_figure_typography(fig)
-    fig.savefig(OUTPUT_PDF, facecolor="white")
-    fig.savefig(OUTPUT_PNG, dpi=220, facecolor="white")
-    fig.savefig(OUTPUT_SVG, facecolor="white")
+    output_pdf, output_png, output_svg = (output_dir / path.name for path in (OUTPUT_PDF, OUTPUT_PNG, OUTPUT_SVG))
+    fig.savefig(output_pdf, facecolor="white", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(output_png, dpi=220, facecolor="white")
+    fig.savefig(output_svg, facecolor="white")
     plt.close(fig)
 
     assert np.allclose(distribution.sum(axis=1).to_numpy(), 100.0, atol=1e-8)
     assert np.allclose(adaptation.sum(axis=1).to_numpy(), 0.0, atol=1e-8)
     assert np.isclose(float(image_b.norm(0.0)), 0.5)
-    print(f"input: {INPUT_CSV}")
+    print(f"input: {input_csv}")
     print(f"distribution_shape: {distribution.shape}")
     print(f"adaptation_shape: {adaptation.shape}")
     print(f"panel_a_range: 0.0..100.0")
     print(f"panel_b_range: {-symmetric_limit}..{symmetric_limit}")
     print(f"panel_b_zero_norm: {image_b.norm(0.0):.3f}")
-    print(f"pdf: {OUTPUT_PDF}")
-    print(f"png: {OUTPUT_PNG}")
-    print(f"svg: {OUTPUT_SVG}")
+    print(f"pdf: {output_pdf}")
+    print(f"png: {output_png}")
+    print(f"svg: {output_svg}")
 
 
 if __name__ == "__main__":

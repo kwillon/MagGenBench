@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 import json
 import numpy as np
@@ -15,7 +16,14 @@ from mvpipeline.analysis.projections_v2 import (
     MAGNETIC_GEOMETRY_PCA_FEATURES,
 )
 
-ROOT = Path("reproduced/pca_publication")
+parser = argparse.ArgumentParser(description="Draw the ten-cohort descriptor-space PCA figure")
+parser.add_argument("--output-dir", type=Path)
+parser.add_argument("--release-qc-manifest", type=Path)
+args = parser.parse_args()
+ROOT = args.output_dir or (
+    args.release_qc_manifest.parent / "supplementary_1_preview" if args.release_qc_manifest
+    else Path("reproduced/pca_publication")
+)
 ROOT.mkdir(parents=True, exist_ok=True)
 
 OLD = Path("tables/10_analysis_v2_magnetic/analysis_v2_magnetic.csv")
@@ -59,6 +67,20 @@ df = pd.concat(frames, ignore_index=True)
 assert len(df) == 12281, len(df)
 assert set(df.analysis_cohort) == set(ORDER)
 assert not df.duplicated(["analysis_cohort", "sample_uid"]).any()
+historical = df
+rejected = []
+if args.release_qc_manifest:
+    manifest = pd.read_csv(args.release_qc_manifest)
+    keys = ["analysis_cohort", "sample_uid"]
+    merged = df[keys].merge(manifest[[*keys, "historical_qc_status", "release_qc_status"]], on=keys,
+                           how="outer", validate="one_to_one", indicator=True)
+    if (not merged._merge.eq("both").all() or not merged.historical_qc_status.eq("validated").all()
+            or not merged.release_qc_status.isin(["validated", "rejected"]).all()):
+        raise ValueError("Supplementary 1 inputs differ from the historical release QC identities")
+    rejected = merged.loc[merged.release_qc_status.eq("rejected"), "sample_uid"].tolist()
+    if rejected != ["crystalformer_ft__cf_repr_ft_v1__s12__000066"]:
+        raise ValueError(f"Unexpected release exclusions: {rejected}")
+    df = df.loc[~df.sample_uid.isin(rejected)].copy()
 
 counts = df.groupby("analysis_cohort").size()
 print("=== INPUT COUNTS ===")
@@ -66,6 +88,9 @@ print(counts.reindex(ORDER).to_string())
 
 results = {}
 report = {"input_rows": len(df), "spaces": {}}
+if args.release_qc_manifest:
+    report.update(historical_input_rows=len(historical), excluded_release_ids=rejected,
+                  release_qc_manifest=args.release_qc_manifest.as_posix())
 
 for name, feature_names in (
     ("composition", COMPOSITION_SYMMETRY_PCA_FEATURES),
@@ -114,6 +139,20 @@ for name, feature_names in (
             for key, value in included.groupby("analysis_cohort").size().items()
         },
     }
+    if args.release_qc_manifest:
+        old_values = historical[columns].apply(pd.to_numeric, errors="coerce")
+        old_valid = np.isfinite(old_values.to_numpy(dtype=float)).all(axis=1)
+        old_scaled = StandardScaler().fit_transform(old_values.loc[old_valid].to_numpy(dtype=float))
+        old_pca = PCA(n_components=2, svd_solver="full").fit(old_scaled)
+        historical_counts = historical.loc[old_valid].groupby("analysis_cohort").size()
+        released_counts = included.groupby("analysis_cohort").size()
+        if (historical_counts - released_counts).to_dict() != {key: int(key == "crystalformer_finetuned") for key in ORDER}:
+            raise ValueError(f"{name}: the archived and release PCA inputs must differ by exactly one finite CrystalFormer FT row")
+        report["spaces"][name].update(
+            historical_included=int(old_valid.sum()),
+            historical_explained_variance_ratio=old_pca.explained_variance_ratio_.tolist(),
+            historical_cohort_counts=historical_counts.to_dict(),
+        )
     results[name] = (included, loadings, pca)
 
     print(f"\n{name}: included={valid.sum()}, excluded={excluded}")
@@ -146,6 +185,8 @@ for position, (name, title) in enumerate((
 
 scores = results["composition"][0]
 centroids = scores.groupby("analysis_cohort")[["PC1", "PC2"]].mean()
+if args.release_qc_manifest:
+    centroids.to_csv(ROOT / "composition_centroids.csv", lineterminator="\n")
 
 for i, (base, adapted, title) in enumerate(PAIRS):
     row = 1 + (i // 3)
@@ -171,8 +212,10 @@ for i, (base, adapted, title) in enumerate(PAIRS):
 
 fig.suptitle("Descriptor-space PCA and cohort-centroid shifts", fontsize=15)
 prepare_figure_typography(fig)
-fig.savefig(ROOT / "supp02_descriptor_space.pdf", bbox_inches="tight")
-fig.savefig(ROOT / "supp02_descriptor_space.png", dpi=180, bbox_inches="tight")
+basename = "supp01_descriptor_space_ten_sets_preview" if args.release_qc_manifest else "supp02_descriptor_space"
+pdf_metadata = {"CreationDate": None, "ModDate": None} if args.release_qc_manifest else None
+fig.savefig(ROOT / f"{basename}.pdf", bbox_inches="tight", metadata=pdf_metadata)
+fig.savefig(ROOT / f"{basename}.png", dpi=180, bbox_inches="tight")
 plt.close(fig)
 
 fig, axes = plt.subplots(2, 2, figsize=(14, 11), layout="constrained")
@@ -192,9 +235,40 @@ for row, (name, title) in enumerate((
         ax.tick_params(axis="y", labelsize=8)
 
 prepare_figure_typography(fig)
-fig.savefig(ROOT / "supp01_pca_loadings.pdf", bbox_inches="tight")
+fig.savefig(ROOT / "supp01_pca_loadings.pdf", bbox_inches="tight", metadata=pdf_metadata)
 fig.savefig(ROOT / "supp01_pca_loadings.png", dpi=180, bbox_inches="tight")
 plt.close(fig)
+
+if args.release_qc_manifest:
+    import pymupdf
+
+    selected_path = Path("paper/figures/supp01_descriptor_space_ten_sets.pdf")
+    with pymupdf.open(selected_path) as selected, pymupdf.open(ROOT / f"{basename}.pdf") as preview:
+        selected_page, = selected
+        preview_page, = preview
+        for page, variance in ((selected_page, "historical_explained_variance_ratio"),
+                               (preview_page, "explained_variance_ratio")):
+            text = page.get_text()
+            for space in report["spaces"].values():
+                for i, fraction in enumerate(space[variance], start=1):
+                    if f"PC{i} ({100 * fraction:.1f}%)" not in text:
+                        raise ValueError(f"Supplementary 1 PDF PCA labels disagree with {variance}")
+        fonts = sorted({font[3].split("+")[-1] for font in preview_page.get_fonts()})
+        if not fonts or any("Ebrima" not in name or "Bold" in name for name in fonts):
+            raise ValueError(f"Unexpected embedded fonts in Supplementary 1 preview: {fonts}")
+        if not np.allclose(tuple(preview_page.rect), tuple(selected_page.rect), rtol=0, atol=1):
+            raise ValueError("Supplementary 1 preview deviates from the selected page size")
+        report["pdf_verification"] = {
+            "selected_artwork_historical_axis_labels_verified": True,
+            "preview_axis_labels_verified": True,
+            "embedded_fonts": fonts,
+            "preview_page_points": [preview_page.rect.width, preview_page.rect.height],
+        }
+        proofs = args.release_qc_manifest.parent / "quality_review"
+        proofs.mkdir(exist_ok=True)
+        preview_page.get_pixmap(matrix=pymupdf.Matrix(1.25, 1.25), alpha=False).save(
+            proofs / f"{basename}_proof.png"
+        )
 
 (ROOT / "pca_audit.json").write_text(
     json.dumps(report, indent=2), encoding="utf-8"

@@ -65,7 +65,10 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=REPO / "paper/figures")
     parser.add_argument("--audit-dir", type=Path, default=REPO / "reproduced/figure7/canonical")
     parser.add_argument("--preview-dir", type=Path, help="PNG destination; defaults to reproduced/figure7/previews for publication exports")
+    parser.add_argument("--source-dir", type=Path, help="Use validated release tables for a separate preview")
     args = parser.parse_args()
+    if args.source_dir and args.output_dir.resolve().is_relative_to((REPO / "paper").resolve()):
+        parser.error("Release tables may only produce a separate preview")
     preview_dir = args.preview_dir or (REPO / "reproduced/figure7/previews" if args.output_dir.resolve() == (REPO / "paper/figures").resolve() else args.output_dir)
     paths = [args.output_dir / "fig07_multiobjective.pdf", preview_dir / "fig07_multiobjective.png"]
     audit_names = ["panel_A_metrics_pct.csv", "panel_B_S1_scatter.csv",
@@ -74,7 +77,7 @@ def main():
     existing = [p for p in paths + [args.audit_dir / n for n in audit_names] if p.exists()]
     if existing:
         parser.error("Refusing to overwrite existing outputs: " + ", ".join(map(str, existing)))
-    source_paths = [REPO / "tables/figure_sources/figure8" / f"figure08_scenario_{n}_v2.csv"
+    source_paths = [(args.source_dir or REPO / "tables/figure_sources/figure8").resolve() / f"figure08_scenario_{n}_v2.csv"
                     for n in ("metrics", "rankings", "pareto")]
     protected = [*sorted((REPO / "paper/figures").glob("*.pdf")),
                  *sorted((REPO / "paper/figures").glob("*.png")),
@@ -157,7 +160,7 @@ def main():
     for filename, frame in (("panel_A_metrics_pct.csv", panel_a),
                             ("panel_C_S1_rank_distribution_pct.csv", panel_c)):
         previous_path = previous_audit / filename
-        if previous_path.exists():
+        if args.source_dir is None and previous_path.exists():
             previous = pd.read_csv(previous_path, index_col=0, float_precision="round_trip")
             np.testing.assert_allclose(frame, previous.loc[frame.index, frame.columns], rtol=0, atol=1e-12)
 
@@ -303,6 +306,10 @@ The four panels retain a 2×2 layout, white background, no explanatory footer, u
 
 Inputs: `tables/figure_sources/figure8/figure08_scenario_metrics_v2.csv`, `figure08_scenario_rankings_v2.csv`, and `figure08_scenario_pareto_v2.csv`. Implementation follows `scripts/analysis/build_paper_figure08.py` and imports the existing `plotting_v2` publication style. Exact source/output SHA256 hashes and numeric checks are in `audit.json`; four panel-source CSVs accompany this report.
 """
+    if args.source_dir:
+        report = ("# Figure 7 release preview\n\nThe preview uses the corrected release S1–S3 tables. "
+                  "The historical Figure 7 composition is preserved. Metric normalizations, ranks and Pareto membership "
+                  "were independently verified against the regenerated source tables.\n")
     report += "\n## S1 Top-5 frequencies\n\n| Generated set | Top-5 count / 20000 | Frequency (%) |\n|---|---:|---:|\n"
     for _, row in panel_d.iterrows():
         report += f"| {row['label']} | {row['top5_count']} | {row['top5_pct']:.3f} |\n"

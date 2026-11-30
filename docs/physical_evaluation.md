@@ -424,3 +424,11 @@ The [final validation report](final_physical_validation.md) gives the
 scientific checks, coverage-aware comparison, and reproduction commands for
 the separate Figure 1 and Figure 5 preview directory. See the
 [proposed captions and short B2 text](final_physical_manuscript_notes.md).
+
+The [publication integration review](publication_integration_review.md)
+records the final periodic-QC sensitivity, the selected Figure 5 preview,
+its source-table reproducibility, and the remaining publication checks.
+
+The [publication release report](publication_release_readiness.md) gives the
+corrected 12,280-candidate population, updated figures and source tables,
+reproduction commands, and author handoff.

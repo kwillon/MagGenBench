@@ -1,0 +1,19 @@
+# Manuscript integration map
+
+| Area | Author update |
+| --- | --- |
+| Abstract and overview | Use 12,280 retained from 20,000 generated (61.400%). Keep ten cohorts and equal per-cohort generation budgets of 2,000. |
+| Figure 1 and adaptation Methods | Apply the separate Illustrator handoff and caption. Cite the verified 2019 NOVAMAG curated split (1,139/142/145). Describe model-specific provenance limits. |
+| Structural QC Methods | Include nearest periodic images including nonzero images of the same site. Retain the 0.7 Å threshold. Explain the isolated Co₁₂ exclusion and distinguish the frozen historical 12,281 snapshot. |
+| Figure 2 and Results | CrystalFormer FT 1,380→1,379 (69.00%→68.95%). Update the total and the FT physically-impossible-distance rejection count by one. Baseline rejection profiles remain unchanged. |
+| Figure 3 and S1 | CrystalFormer FT panel A nonzero 3d count 1,291→1,290. Panel C applicability 1,310→1,309. S1 composition/symmetry 12,280 and magnetic geometry 9,281; magnetic-geometry PC2 display changes 24.7%→24.8%. The Base composition correction leaves the previously CIF-derived descriptor values intact. |
+| Figure 4 | Review the separate archive-score preview before replacing A–C. The CrystalFormer FT magnetic-like fraction changes from 1,841/2,000 to 1,840/1,999. The selected historical Q75/Q95 differ from the recovered archive scores. The 324 DFT records in D have no excluded CIF match. |
+| Figure 5 and evaluator supplementary | Use 11,210 complete Mode B/common cases, Mode A has 12,137 complete. Figure 5 A–F and signed full-range preview use the same corrected IDs. The main window contains 10,279 points and excludes 931 visually. Update median coordinates and the caption's bins and denominator. Conditional counts 1,878/2,981/4,527 are unchanged. |
+| Joint screening Results | At 50 meV/atom and 0.5 T, bounds A 45–47, B 969–973 per 20,000 generated. With negative signed distances excluded, 38–40 and 796–800. Generator ranks for this screen remain fixed. |
+| CrystalFormer Base novelty/diversity and Figure 6 | Keep 1,083 retained. Distinguish 582 stoichiometry changes from the full 750 label updates. Report 752 unique formulas and 941 formula/space-group pairs versus 720 and 939 historically. Exact formula/space-group novel count 1,041→1,005. Compound classes stay fixed for Base. Update CrystalFormer FT class shares and denominator separately. |
+| Figure 7, S1–S3 objective tables and ranks | Update QC retention, yield per generated candidate and the affected FT chemistry proxies using the release source tables. Equal-weight rank and Pareto membership stay fixed, while rank frequencies change. Keep the frozen historical A/B/C tables separate from the refreshed S1–S3 results. |
+| Physical Methods | Describe the fixed-pool LP, Mode B's common CHGNet energy convention, Mode A sensitivity, signed versus screening distance, cell/formula normalization, volumetric and mass magnetization, and μ₀M. |
+| Discussion and Limitations | Report incomplete pools, missing Yb, static single-point energies, no independent compatible thermodynamic DFT, interpretation of negative distances, composition-only DXMag, compressed structures and volume dependence. State why periodic QC is needed separately. |
+| Supporting Information | Replace dependent Figure 5 physical-space OVL/SWD1 tables with the corrected release versions, keeping the historical absolute-energy study separately. Retain the coordinate sensitivity, complete reference coverage and frozen-value yield bounds. |
+
+Review the [release readiness report](publication_release_readiness.md), [Figure 1 handoff](release_figure1_author_edits.md) and [Figure 5 caption](../reproduced/physical_evaluation/publication_release/figure5_caption.md) when applying the manuscript edits.
