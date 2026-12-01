@@ -1,9 +1,0 @@
-# Scientific summary
-
-The corrected QC set has 12,280 structures. Complete Mode B estimates are available for 11,210. MatterGen produced the most qualifiers in the primary screen (935 of 1,223) and the strict screen (67 of 87). CrystalFormer, Con-CDVAE and CrystaLLM produced 8, 6 and 6 strict qualifiers, respectively. Crys-JEPA produced none.
-
-The all-QC magnetization supplement gives the highest median volumetric magnetization to CrystaLLM FT (484.9 kA/m), followed by CrystalFormer FT (433.0 kA/m). MatterGen FT had the highest median DXMag moment per formula unit (3.273 μB/f.u.). Volumetric magnetization uses the moment divided by the volume per formula unit for each structure. A large predicted moment alone does not guarantee a high value after volume normalization.
-
-The 87 strict candidates cover 15 compositions. Elemental Fe and Co account for 32 and 6 candidates, respectively, and make up all 38 strict predictions above 3 T. Their atomic volumes range from 0.896 to 1.052 times the same-element MP control. Their median predicted moment is 4.68 μB per atom. All volume ratios are above the earlier diagnostic cutoff of 0.85. Strong volume compression alone does not explain this strict high-polarization group. In the ≤3 T diagnostic group, 48 of 49 structures are binary compounds, with FeCo, FePd and FeRh the most common.
-
-The local MP geometry comparison found matches for 48 of the 87 strict candidates and 16 of the 49 diagnostic candidates. The same candidates matched when lattice scaling was disabled. The comparison found no match in the available pool for 33 and 27 candidates, respectively. In both sets, six candidates lacked exact-composition reference geometries: five Fe₂Co and one BeFe. These outcomes are limited to the archived MP snapshot and the stated matching tolerances. The candidates remain model predictions. The study has no independent thermodynamic DFT validation or measurements of their magnetic properties.

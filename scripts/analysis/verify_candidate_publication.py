@@ -75,14 +75,27 @@ def write_manifest(output):
         "".join(f"{sha256_file(p)}  {p.name}\n" for p in files), encoding="utf-8")
 
 
+def report_section(markdown, heading):
+    _, marker, section = markdown.partition(f"\n## {heading}\n")
+    if not marker:
+        raise ValueError(f"Missing publication section: {heading}")
+    return section.split("\n## ", 1)[0].strip()
+
+
 def write_report(output):
     suite = ElementTree.parse(output / "targeted.xml").find("testsuite")
     assert suite is not None and int(suite.get("tests")) > 0
     tests, failures, errors = (int(suite.get(key)) for key in ("tests", "failures", "errors"))
     assert failures == errors == 0
-    for source in (Path("docs/candidate_characterization.md"), Path("docs/candidate_scientific_summary.md"),
-                   Path("docs/figures/candidate_publication_captions.md")):
-        copyfile(source, output / source.name)
+    characterization = Path("docs/candidate_characterization.md")
+    copyfile(characterization, output / characterization.name)
+    summary = report_section(characterization.read_text(encoding="utf-8"), "Scientific summary")
+    (output / "candidate_scientific_summary.md").write_text(f"# Scientific summary\n\n{summary}\n", encoding="utf-8")
+    captions = Path("paper/figures/figure_captions.md").read_text(encoding="utf-8")
+    selected = [report_section(captions, heading) for heading in ("Figure 5", "Figure S6", "Figure S7", "Figure S5")]
+    (output / "candidate_publication_captions.md").write_text(
+        "# Candidate screening captions\n\n" + "\n\n".join(selected) + "\n", encoding="utf-8"
+    )
     (output / "targeted_test_report.md").write_text(
         f"# Candidate package verification\n\n{tests} targeted tests passed. "
         "The complete master and each subset were reconstructed from their keyed inputs. "

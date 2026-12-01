@@ -17,8 +17,9 @@ publication numbers. The manuscript is maintained separately.
 
 S1–S4 retain their established numbers. S5–S12 are the proposed numbers for the
 physical screening supplements, pending the author's check of first-citation
-order. These figures and the existing [Supporting Information tables](../supporting_information/README.md)
-use separate numbering.
+order. These figures use numbering separate from the historical Supporting
+Information tables. Those tables and their citation order are available in
+commit `cc20a46f` at `paper/supporting_information/`.
 
 | Figure | Selected PDF | Frozen numerical inputs and provenance |
 |---|---|---|

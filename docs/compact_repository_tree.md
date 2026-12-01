@@ -4,7 +4,7 @@
 |---|---|
 | `paper/figures/` | Canonical Figure 1–7 and S1–S12 PDFs, captions, checksums and promotion history |
 | `paper/figures/legacy/` | Historical publication artwork needed for provenance |
-| `paper/supporting_information/` | Supporting Information tables, methods and integration notes |
+| `paper/supporting_information/` in `cc20a46f` | Historical Supporting Information tables, methods and integration notes |
 | `docs/` | Scientific protocols, release decisions and reproduction guides |
 | `tables/figure_sources/` | Tracked frozen inputs for historical and canonical figures |
 | `tables/`, `datasets/`, `adaptation_data/`, `archive/` and `samples/` | Scientific inputs, frozen intermediates, raw CIFs and retained historical artifacts |
@@ -20,3 +20,11 @@ Use the [publication reproduction map](publication_reproduction_map.md) to
 trace the current figures. Git captures the code, documentation and promoted
 PDFs. The local release and verification evidence also depend on ignored
 artifacts under `reproduced/`.
+
+## Documentation by purpose
+
+- [Installation and usage](../README.md) and [repository architecture](../ARCHITECTURE.md).
+- [Stage runners](stage_runners.md) and [scientific conventions](SCIENTIFIC_CONVENTIONS.md).
+- [Physical evaluation methodology](physical_evaluation.md), [release decisions](publication_release_readiness.md) and [candidate characterization](candidate_characterization.md).
+- [Publication reproduction](publication_reproduction_map.md), [figure-specific protocols](figures/README.md) and [canonical captions](../paper/figures/figure_captions.md).
+- [Historical Figure 4 reconciliation](figures/figure4_release_reconciliation.md), [magnetization](magnetization_release.md) and [generator benchmark](generator_physical_benchmark.md).
