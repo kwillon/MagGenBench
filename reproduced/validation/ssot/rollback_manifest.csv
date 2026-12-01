@@ -1,0 +1,4 @@
+stage,archive,archive_sha256,restorable_paths,embedded_manifest,member_template
+cif,MagGenBench-ssot-cif-284875b9.zip,2f0bee5c008826045e2cb559feb9d9333b2d03d7c33170dc3ab872fac69f7b7d,40000,rollback_manifest.csv,objects/<sha256>
+tables,MagGenBench-ssot-tables-284875b9.zip,ac87b4edf16c8ecf096d9371ad414f4111a24304cd0064adfe77f5e5f254abb3,16,rollback_manifest.csv,objects/<sha256>
+publication,MagGenBench-ssot-publication-284875b9.zip,e67b58ec3a17365ab6690a9b94c45ea657de32ab319e39058d1d1d6549073e19,83,rollback_manifest.csv,objects/<sha256>

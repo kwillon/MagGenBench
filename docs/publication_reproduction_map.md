@@ -13,7 +13,7 @@ records their approved source and SHA-256. Here, `release/` denotes
 | Figure 4 | `release/figure4_unified_archive/figure4_unified_statistics.csv` and `tables/figure_sources/figure4/Figure4D_summary.csv` | Publication renderer with `--figures figure4`. See the [archive protocol](figures/figure4_release_reconciliation.md) |
 | Figure 5 and S5–S7 | `release/source_tables/figure5_plot_points.csv`, display counts and `release/candidate_characterization/` screening tables | Publication renderer with `--figures figure5 supp_figure5_full_range supp_strict_screening_zoom supp_strict_screening` |
 | Figure 6 | `release/source_tables/fig06_{compound_classes,diversity_summary}.csv` | Publication renderer with `--figures figure6` |
-| Figure 7 | `release/source_tables/figure08_scenario_{metrics,rankings,pareto}_v2.csv` | Publication renderer with `--figures figure7` |
+| Figure 7 | `release/source_tables/figure08_scenario_{metrics,rankings}_v2.csv` and `tables/figure_sources/figure8/figure08_scenario_pareto_v2.csv` | Publication renderer with `--figures figure7` |
 | S1 | `release/supplementary_1_preview/` saved scores, centroids and PCA audit | Publication renderer with `--figures supp01` |
 | S2 | `paper/figures/legacy/descriptor_space_pca.pdf` | Retained eight-cohort artwork. The historical rendering inputs are unavailable |
 | S3–S4 | `tables/figure_sources/figure4/{reference,branch}_confusion_counts.csv` and prior typography artwork | `scripts/analysis/build_figure4_supp_publication.py` for historical exports. The final package carries the approved S3–S4 PDFs from the typography pass |
@@ -34,9 +34,11 @@ Its output path is separate from the canonical publication directory.
 ```
 
 The approved package under `release/generator_benchmark/layout_final/`
-contains the exact promoted bytes. Use its SHA-256 manifest for byte-level
-verification. Older previews and rendering variants have provenance value
-as comparison material. The [repository architecture](../ARCHITECTURE.md#artifact-and-provenance-boundaries)
+retains its checksum manifest, PNGs, print proofs and historical promotion
+paths. The verifier resolves selected PDF paths to `paper/figures/`.
+New renders record their effective PDF in `render_checks.csv`. This points
+to the canonical PDF when the rendered bytes match and to the fresh output
+for a distinct candidate preview. The [repository architecture](../ARCHITECTURE.md#artifact-and-provenance-boundaries)
 shows which directories supply the active or historical results.
 
 The original archived Figure 4 and its comparison rely on the saved MP-only

@@ -12,34 +12,28 @@ MagGenBench is organized as a reproducible scientific repository with a small pu
 - Machine-specific absolute paths should not exist in reusable package code.
 - The public execution surface should remain small and consistent.
 
-## Data Flow
+## Active benchmark data flow
 
-The repository preserves the frozen Analysis v1 flow:
-
-```text
-model CIF outputs
-  -> validation and annotation manifests
-  -> Descriptor v1 results
-  -> CHGNet energy enrichment
-  -> DXMag magnetism enrichment
-  -> unified_analysis_v1.csv
-  -> Analysis v1 tables and figures
-```
-
-Expensive model generation, descriptor extraction, CHGNet execution, and DXMag execution are not rerun by the Analysis v1 reproducer. The reproducer consumes frozen required inputs, rebuilds the unified analysis table, verifies its checksum, and then regenerates figures/statistics.
-
-The post-v1 standardized enrichment layer keeps the frozen Analysis v1 flow
-separate while publishing a symmetric per-structure enrichment interface:
+The release starts from 20,000 generated candidates across ten Base,
+FT or Refined cohorts for MatterGen, Con-CDVAE, CrystalFormer, CrystaLLM and
+Crys-JEPA. The original source CIFs live in `samples/`. Cohort manifests
+preserve candidate IDs, relative paths and SHA-256.
 
 ```text
-source/annotation artifacts
-  -> standardized CHGNet + DXMag per generated set
-  -> standardized_enrichment.csv
-  -> Magnetically informed Descriptor v2
-  -> Analysis v2 magnetic
+20,000 generated CIFs and generation manifests
+  -> corrected periodic QC, 12,280 retained structures
+  -> saved magnetic descriptors and CHGNet/DXMag results
+  -> frozen physical evaluation, 11,210 complete Mode B estimates
+  -> complete-reference screening and generator-level benchmarking
+  -> canonical publication figures and supplementary outputs
 ```
 
-The standardized master does not rewrite frozen Analysis v1 or Descriptor v1. It is the canonical CHGNet/DXMag interface feeding Magnetic Descriptor v2 and the current integrated Analysis v2 magnetic layer across all eight generated sets.
+Complete-reference Mode B uses a consistent CHGNet energy evaluator for
+candidate and reference phases. Mode A remains a supplementary comparison.
+See the [physical evaluation protocol](docs/physical_evaluation.md),
+[release decisions](docs/publication_release_readiness.md),
+[generator benchmark](docs/generator_physical_benchmark.md) and
+[publication reproduction map](docs/publication_reproduction_map.md).
 
 ## Package Responsibilities
 
@@ -67,7 +61,7 @@ MagGenBench has four orchestration layers:
 
 | Layer | Role |
 | --- | --- |
-| `maggenbench` | Current reproducibility CLI for Analysis v1 reproduction and figure generation. |
+| `maggenbench` | CLI for the frozen Analysis v1 reproduction contract. |
 | `mvp` | Existing validation CLI retained for compatibility. |
 | `scripts/` | Thin semantic wrappers around reusable package code. |
 | `runs/` | Documented active run recipes and provenance for production workflows. |
@@ -89,14 +83,20 @@ Legacy phase names and archived scripts are not part of the public execution sur
 | `scripts/illustrations/` | Individual native plot builders and historical plot recipes |
 | `scripts/validation/` | Structural QC and publication verification |
 | `scripts/reproduction/` | Frozen Figure 4 reproduction and environment comparison |
-| `scripts/maintenance/` | Repository inventories and artifact reconciliation |
+| `scripts/maintenance/` | Repository inventories and selective archive restoration |
 
 Test modules are grouped under `tests/unit/`, `tests/integration/`,
 `tests/regression/` and `tests/publication/`. Shared repository-backed
 fixtures live in `tests/fixtures/`. The whole benchmark suite runs with
 `python -m pytest tests`. CIFMagFilter has its own suite in `filter/tests/`.
 
-## Frozen Analysis V1 Reproduction
+## Historical reproducibility contracts
+
+The original eight-cohort Analysis v1 follows generation, validation,
+Descriptor v1, saved CHGNet and DXMag enrichment, and the frozen unified
+table. The standardized master supplies a separate per-structure contract for
+Descriptor v2 and the historical integrated magnetic analyses. The Figure 4
+and S2 historical protocols also have their own populations and provenance.
 
 `maggenbench reproduce analysis-v1` is the documented one-command paper-reproduction target for Analysis v1. It regenerates analysis tables/statistics/figures from frozen required inputs without rerunning expensive model generation or enrichment.
 
@@ -181,10 +181,14 @@ plotting commands.
 | `fig04_mp_only/` and `fig04_mp_only_smact402/` | Two Figure 4 workspaces whose virtual environments depend on their installed paths |
 
 The corrected release lives in `physical_evaluation/publication_release/`.
-Its `generator_benchmark/layout_final/` contains the exact promoted PDFs,
-450 dpi PNGs, 178 mm proofs and promotion audit. Local caches and run outputs
+Its `generator_benchmark/layout_final/` contains the promotion audit,
+450 dpi PNGs and 178 mm proofs. Promoted PDF paths resolve to
+`paper/figures/`. Local caches and run outputs
 include ignored artifacts. `config/reproduced_locations.json` maps old
 directory names so frozen source inventories can retain their recorded paths.
+`config/artifact_authorities.json` resolves reviewed historical table and
+figure paths to their authoritative files. Release-specific tables retain
+their population and coverage definitions.
 
 The `MagGenBench-inactive-previews-095f6289.zip` archive is stored alongside
 the original checkout. Its nine PNGs were restored to a temporary directory
@@ -192,6 +196,10 @@ and verified against the [per-file manifest](reproduced/validation/active_consol
 before the originals were retired. Verify a copy of the archive against the
 [ZIP digest](reproduced/validation/active_consolidation/external_preview_archive.sha256)
 before extracting it to a separate directory.
+
+The one-off pre-SSOT cleanup scripts are recoverable from
+`checkpoint/ssot-284875b9` at
+`scripts/maintenance/{archive_consolidation_artifacts,reconcile_cleanup_artifacts}.py`.
 
 ## Documentation by subject
 

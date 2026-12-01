@@ -425,10 +425,18 @@ scientific checks, coverage-aware comparison, and reproduction commands for
 the separate Figure 1 and Figure 5 preview directory. See the
 [proposed captions and short B2 text](final_physical_manuscript_notes.md).
 
-The [publication integration review](publication_integration_review.md)
-records the final periodic-QC sensitivity, the selected Figure 5 preview,
-its source-table reproducibility, and the remaining publication checks.
+The [periodic-QC sensitivity and release report](publication_release_readiness.md)
+records the Co self-image at 0.451 Å and its effect on retention. The
+historical 12,281-row stage, 50 meV/atom previews and overlap sensitivities
+remain available in the original scientific audits. These documents also
+record the Fe/Co volume controls, the signed-hull comparison and candidate
+outlier provenance.
 
-The [publication release report](publication_release_readiness.md) gives the
-corrected 12,280-candidate population, updated figures and source tables,
-reproduction commands, and author handoff.
+```text
+git show checkpoint/ssot-284875b9:docs/publication_integration_review.md
+git show checkpoint/ssot-284875b9:docs/publication_physical_redesign.md
+git show checkpoint/ssot-284875b9:docs/physical_plausibility_publication_polish.md
+```
+
+The [current publication map](publication_reproduction_map.md) supplies
+the commands, frozen source tables and author handoff for the selected package.

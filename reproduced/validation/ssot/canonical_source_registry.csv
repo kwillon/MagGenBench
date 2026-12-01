@@ -1,0 +1,22 @@
+dataset,population,authority,identity_contract
+original_generator_CIFs,"20,000 generated; 10 cohorts",samples/,"CIFMagFilter manifests identify prepared name, canonical source path and SHA-256"
+historical_analysis_v1,historical 8 cohorts,runs/analysis_v1/README.md,Frozen analysis-v1 reproduction contract
+descriptor_v2,historical 10-cohort descriptor input,tables/09_descriptor_v2_magnetic/descriptor_v2_magnetic.csv,SHA-256 identical server acceptance shadow archived
+analysis_v2_magnetic,historical integrated magnetic input,tables/10_analysis_v2_magnetic/analysis_v2_magnetic.csv,SHA-256 identical server acceptance shadow archived
+Figure4_archive_statistics,"historical MP-only 18,485 scored",tables/figure_sources/figure4/figure_statistics.csv,Distinct from reconciled release
+Figure4_release_statistics,"reconciled MP-only 18,484 scored",reproduced/physical_evaluation/publication_release/figure4_unified_archive/figure4_unified_statistics.csv,Frozen archived scores and the recorded CrystalFormer FT exclusion
+Figure4_DFT_records,324 archived records,tables/figure_sources/DFT_figure4D_updated.csv,Frozen labels; no DFT rerun
+Figure4_DFT_summary,324 archived records,tables/figure_sources/figure4/Figure4D_summary.csv,Aggregated from frozen archive
+S3_reference_counts,"8,000 reference entries",tables/figure_sources/figure4/reference_confusion_counts.csv,Frozen reference matrix
+S4_branch_counts,"6,000 magnetic reference entries",tables/figure_sources/figure4/branch_confusion_counts.csv,Frozen branch matrix
+historical_generation_budget,"20,000 generated and historical 12,281 QC",reproduced/physical_evaluation/stage4/generation_budget.csv,Redundant verified copy differs only in line endings
+historical_physical_population,"12,281 QC",reproduced/physical_evaluation/stage4/physical_properties_full.csv,Historical values and signed distances
+corrected_physical_population,"12,280 QC",reproduced/physical_evaluation/publication_release/physical_properties_release.csv,Primary saved physical estimates
+candidate_characterization,"12,280 QC",reproduced/physical_evaluation/publication_release/candidate_characterization/physical_candidate_master.csv,Existing characterization master
+mode_A,"12,137 complete",reproduced/physical_evaluation/publication_release/physical_properties_release.csv,mode_a_calculation_status=ok
+mode_B,"11,210 complete",reproduced/physical_evaluation/publication_release/physical_properties_release.csv,mode_b_calculation_status=ok
+matched_A_B,"11,210 paired",reproduced/physical_evaluation/publication_release/source_tables/evaluator_ab_points.csv,Matched analysis with its own denominators
+strict_screen,87 confirmed,reproduced/physical_evaluation/publication_release/candidate_characterization/strict_qualified_candidates.csv,Complete Mode B; <=25 meV/atom and >1.5 T
+Figure7_frozen_pareto,300 saved scenario-pair rows,tables/figure_sources/figure8/figure08_scenario_pareto_v2.csv,Same exact bytes used for Figure 7
+publication_artwork,promoted Figures 3-7 and supplementary,paper/figures/,Promotion history preserves original paths and SHA-256
+publication_proofs,450 dpi exports and 178 mm proofs,reproduced/physical_evaluation/publication_release/generator_benchmark/layout_final/,Author-approved raster outputs and current provenance

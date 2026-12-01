@@ -50,9 +50,22 @@ are recorded in [publication_checks.json](../../reproduced/reference_evaluation/
 Canonical scripts: `filter/scripts/run_mp_pipeline.py`,
 `filter/scripts/recalculate_dft_mp_only.py`, and
 `filter/scripts/plot_mp_only_publication.py`. The wrapper
-`scripts/reproduction/reproduce_figure4_mp_only.py` prepares copied CIFs, performs
-smoke/full extraction, scores, and joins existing DFT measurements. It never
-launches new DFT. The original summary is
+`scripts/reproduction/reproduce_figure4_mp_only.py` prepares a manifest of
+canonical CIFs under `samples/` and preserves the historical flattened
+structure IDs. For preparation only, choose a fresh workspace:
+
+```powershell
+.venv/Scripts/python.exe scripts/reproduction/reproduce_figure4_mp_only.py prepare --output reproduced/reference_evaluation/figure4_manifest_check
+```
+
+The historical smoke and full commands use the separately installed runtime
+and the same manifest identities. Cached scores and the frozen DFT records
+supply the [current rendering protocol](figure4_release_reconciliation.md).
+The two original workspaces retain their environments, scores, input
+manifests, reference artifacts and logs. Restore the former flattened paths
+from the [CIF archive digest](../../reproduced/validation/ssot/cif_archive.sha256)
+and `scripts/maintenance/restore_ssot_archive.py` for direct use of old
+configs. The original summary is
 `filter/paper/results/mp_generator_summary.csv`; measured DFT maps are
 `filter/paper/data/dft_fm_source_map.csv` and `dft_afm_source_map.csv`.
 The unchanged model uses 8,000 MP references (2,000 AFM/FM/FiM/NM each),

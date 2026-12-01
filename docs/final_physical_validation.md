@@ -90,4 +90,8 @@ Run from the repository root with the existing local scientific runtime. These c
 .venv/Scripts/python.exe scripts/analysis/plot_final_physical_figures.py --output-dir reproduced/physical_evaluation/final_validation/reproduction_check
 ```
 
-All generated files are under `reproduced/physical_evaluation/final_validation/`. The publication preview contains `figure1_physical_workflow`, `figure5_physical_mode_a`, `figure5_physical_mode_b`, and the reused `hull_evaluator_comparison`, each as PDF and PNG with companion CSVs under `publication_preview/source_tables/`. The analytical CSVs include `scientific_checks`, `generation_budget_verified`, `joint_complete_comparison`, `matched_hull_distributions_meV_per_atom`, `matched_joint_selection`, `signed_bias_strata`, `population_shift_confidence`, and `figure5_physical_overlap`. The [B2 text and captions](final_physical_manuscript_notes.md) are separate from the manuscript.
+Generated files are under `reproduced/physical_evaluation/final_validation/`.
+The validation checks the historical generation budget against the canonical
+`reproduced/physical_evaluation/stage4/generation_budget.csv`. The preview PDFs,
+PNGs and source tables remain under `publication_preview/`. The [B2 text
+and captions](final_physical_manuscript_notes.md) accompany the diagnostics.
