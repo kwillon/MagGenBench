@@ -27,6 +27,14 @@ DATASETS = {
 
 MP_LABELS = {'FM': 'FM', 'AFM': 'AFM', 'FiM': 'FiM', 'NM': 'NM'}
 
+FIGURE4_COHORTS = {
+    'mattergen_base': 'mattergen_cifs', 'mattergen_finetuned': 'mattergen_finetuned_cifs',
+    'concdvae_base': 'concdvae_cifs', 'concdvae_finetuned': 'concdvae_finetuned_cifs',
+    'crysjepa_base': 'crysjepa_base_cifs', 'crysjepa_refined': 'crysjepa_refined_cifs',
+    'crystalformer': 'crystalformer_cifs', 'crystalformer_finetuned': 'crystalformer_finetuned_cifs',
+    'crystalllm': 'crystalllm_cifs', 'crystalllm_finetuned': 'crystallm_finetuned_cifs',
+}
+
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
     h = hashlib.sha256()
@@ -127,13 +135,16 @@ def prepare_dataset(
     label: str | None,
     manifest_rows: list[dict],
     overwrite: bool,
+    *,
+    copy_structures: bool = True,
 ):
     files = discover_files(source_root)
     if not files:
         print(f'[warn] no CIF/mCIF files: {source_root}')
         return 0
 
-    dest_root.mkdir(parents=True, exist_ok=True)
+    if copy_structures:
+        dest_root.mkdir(parents=True, exist_ok=True)
     used_names: set[str] = set()
 
     for idx, src in enumerate(files, 1):
@@ -147,12 +158,12 @@ def prepare_dataset(
         used_names.add(prepared.lower())
 
         dst = dest_root / prepared
-        if dst.exists() and not overwrite:
-            # If it is exactly the same source on a rerun, leave it in place.
-            if dst.stat().st_size != src.stat().st_size or sha256_file(dst) != sha256_file(src):
-                raise FileExistsError(f'Destination exists with different content: {dst}')
-        else:
-            shutil.copy2(src, dst)
+        if copy_structures:
+            if dst.exists() and not overwrite:
+                if dst.stat().st_size != src.stat().st_size or sha256_file(dst) != sha256_file(src):
+                    raise FileExistsError(f'Destination exists with different content: {dst}')
+            else:
+                shutil.copy2(src, dst)
 
         digest = sha256_file(src)
         meta = metadata_from_path(family, rel)
@@ -170,7 +181,7 @@ def prepare_dataset(
             'original_parent': rel.parent.as_posix() if str(rel.parent) != '.' else '',
             'source_root': str(source_root),
             'source_path': str(src),
-            'prepared_path': str(dst),
+            'prepared_path': str(dst) if copy_structures else '',
             'sha256': digest,
             'size_bytes': src.stat().st_size,
             **meta,
@@ -180,7 +191,8 @@ def prepare_dataset(
         if idx % 500 == 0:
             print(f'  {dataset}: {idx}/{len(files)}')
 
-    print(f'[ok] {dataset}: {len(files)} structures -> {dest_root}')
+    location = dest_root if copy_structures else source_root
+    print(f'[ok] {dataset}: {len(files)} structures at {location}')
     return len(files)
 
 

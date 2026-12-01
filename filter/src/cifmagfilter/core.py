@@ -763,8 +763,8 @@ def structure_features(cif: Path, dataset: str, priors: pd.DataFrame, neighbor_c
                        bond_scale: float = 1.30, min_center_score: float = .05,
                        min_pair_weight: float = .05, max_sites: int = 500,
                        symprec: float = 0.10, min_oxidation_coverage: float = 1.0,
-                       reject_disordered: bool = True):
-    sid = cif.stem
+                       reject_disordered: bool = True, *, structure_id: str | None = None):
+    sid = structure_id if structure_id is not None else cif.stem
     if Structure is None:
         raise RuntimeError("pymatgen is required for CIF descriptor extraction")
     try:

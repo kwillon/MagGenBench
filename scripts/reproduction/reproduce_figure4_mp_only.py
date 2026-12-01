@@ -1,7 +1,7 @@
 """Reproduce Figure 4 in an isolated output tree using the existing MP-only model.
 
 Run with the Python environment installed from filter/environment/requirements.txt.
-Preparation copies CIFs; original samples and manuscript PDFs are never overwritten.
+Preparation registers canonical CIFs in manifests.
 """
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -21,13 +22,6 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = ROOT / "reproduced/fig04_mp_only"
 MODEL = ROOT / "filter/src/cifmagfilter/data/model"
 FIGURE_BASELINE = "907d98ffca4f04a9db46363251db8fdd284bbcca"
-COHORTS = {
-    "mattergen_base": "mattergen_cifs", "mattergen_finetuned": "mattergen_finetuned_cifs",
-    "concdvae_base": "concdvae_cifs", "concdvae_finetuned": "concdvae_finetuned_cifs",
-    "crysjepa_base": "crysjepa_base_cifs", "crysjepa_refined": "crysjepa_refined_cifs",
-    "crystalformer": "crystalformer_cifs", "crystalformer_finetuned": "crystalformer_finetuned_cifs",
-    "crystalllm": "crystalllm_cifs", "crystalllm_finetuned": "crystallm_finetuned_cifs",
-}
 
 
 def digest(path):
@@ -41,7 +35,20 @@ def load_script(name, path):
     return module
 
 
+preparation = load_script("prepare_benchmark", ROOT / "filter/scripts/prepare_benchmark.py")
+COHORTS = preparation.FIGURE4_COHORTS
+
+
+def filter_environment():
+    paths = [str(ROOT / "filter/src")]
+    if os.environ.get("PYTHONPATH"):
+        paths.append(os.environ["PYTHONPATH"])
+    return {**os.environ, "PYTHONPATH": os.pathsep.join(paths)}
+
+
 def prepare(output):
+    if (output / "input_manifest.csv").is_file():
+        raise FileExistsError(f"Existing frozen manifest in {output}; choose a fresh output directory")
     original = output / "original/fig04_magnetic_reference_dft.pdf"
     original.parent.mkdir(parents=True, exist_ok=True)
     if not original.exists():
@@ -52,20 +59,21 @@ def prepare(output):
         if not preserved.exists():
             preserved.write_bytes(subprocess.check_output(
                 ["git", "show", FIGURE_BASELINE + ":filter/scripts/" + script], cwd=ROOT))
-    preparation = load_script("prepare_benchmark", ROOT / "filter/scripts/prepare_benchmark.py")
     all_rows = []
     for dataset, folder in COHORTS.items():
         rows = []
         count = preparation.prepare_dataset(
             ROOT / "samples" / folder, output / "data/generators" / dataset / "cifs",
             dataset, dataset.split("_")[0], dataset.split("_")[-1], "query", None,
-            rows, False,
+            rows, False, copy_structures=False,
         )
         if count != 2000:
             raise RuntimeError(f"{dataset}: expected 2000 input CIFs, found {count}")
         # Existing scorer expects cif_id in each cohort manifest.
         for row in rows:
             row["cif_id"] = row["structure_id"]
+            for key in ("source_root", "source_path"):
+                row[key] = Path(row[key]).relative_to(ROOT).as_posix()
         preparation.write_csv(output / "data/generators" / dataset / "manifest.csv", rows)
         all_rows.extend(rows)
     preparation.write_csv(output / "input_manifest.csv", all_rows)
@@ -94,7 +102,8 @@ def run(output, script, *arguments, log_name):
     command = [sys.executable, str(ROOT / script), *map(str, arguments)]
     print("Running:", command, flush=True)
     with (output / log_name).open("w", encoding="utf-8") as log:
-        subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, check=True)
+        subprocess.run(command, cwd=ROOT, env=filter_environment(),
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
 
 
 def full_extraction(output, jobs):
@@ -108,13 +117,15 @@ def full_extraction(output, jobs):
     def extract_cohort(dataset):
         cohort = output / "cohorts" / dataset
         cohort.mkdir(parents=True, exist_ok=True)
+        manifest_path = output / "data/generators" / dataset / "manifest.csv"
         config = {"output_dir": str(cohort), "extraction": {"reject_disordered": True},
                   "datasets": [{"name": dataset, "role": "query",
-                                "path": str(output / "data/generators" / dataset / "cifs")}]}
+                                "path": str(ROOT / "samples" / COHORTS[dataset]),
+                                "manifest": str(manifest_path)}]}
         config_path = cohort / "config.json"
         config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
         signature = {"environment": digest(output / "environment.json"),
-                     "manifest": digest(output / "data/generators" / dataset / "manifest.csv"),
+                     "manifest": digest(manifest_path),
                      "core": digest(ROOT / "filter/src/cifmagfilter/core.py"),
                      "cli": digest(ROOT / "filter/src/cifmagfilter/cli.py")}
         checkpoint = cohort / "completed.json"
@@ -127,10 +138,10 @@ def full_extraction(output, jobs):
             print(f"Extracting: {dataset}", flush=True)
             with (cohort / "extraction.log").open("w", encoding="utf-8") as log:
                 subprocess.run([sys.executable, "-X", "utf8", "-m", "cifmagfilter.cli", "extract",
-                                "--config", str(config_path)], cwd=ROOT,
+                                "--config", str(config_path)], cwd=ROOT, env=filter_environment(),
                                stdout=log, stderr=subprocess.STDOUT, check=True)
         frame = pd.read_csv(feature_path, low_memory=False)
-        manifest = pd.read_csv(output / "data/generators" / dataset / "manifest.csv")
+        manifest = pd.read_csv(manifest_path)
         if len(frame) != 2000 or frame.structure_id.duplicated().any():
             raise RuntimeError(f"{dataset}: incomplete or duplicate feature records")
         if set(frame.structure_id) != set(manifest.structure_id) or set(frame.dataset) != {dataset}:
@@ -185,7 +196,8 @@ def main():
             full_extraction(output, args.jobs)
         extra = ("--limit", args.smoke_limit) if args.stage == "smoke" else ("--skip-extract",)
         run(output, "filter/scripts/run_mp_pipeline.py", "--project", output,
-            "--model-dir", MODEL, *extra, log_name=f"{args.stage}.log")
+            "--model-dir", MODEL, "--samples-root", ROOT / "samples", *extra,
+            log_name=f"{args.stage}.log")
     elif args.stage == "dft":
         run(output, "filter/scripts/recalculate_dft_mp_only.py",
             "--scores", output / "results/mp_only/generator_scores.csv",

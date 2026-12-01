@@ -13,6 +13,7 @@ import pandas as pd
 
 from . import core as _core
 from .core import FEATURE_SETS, load_site_priors, numeric_feature_columns, structure_features
+from .manifest import manifest_sources
 from .model import CIFMagFilter
 from .reference import (
     ReferenceModel,
@@ -44,6 +45,8 @@ def load_config(path: Path):
     for ds in cfg.get("datasets", []):
         p = Path(ds["path"])
         ds["path"] = str((base / p).resolve()) if not p.is_absolute() else str(p.resolve())
+        if ds.get("manifest"):
+            ds["manifest"] = str((base / ds["manifest"]).resolve())
         if ds.get("label") is not None:
             ds["label"] = canon_label(ds["label"])
     if cfg.get("site_priors"):
@@ -258,7 +261,8 @@ def extract(cfg, limit=None, write_details=False, sampling="auto", sample_seed=4
         root = Path(ds["path"])
         if not root.exists():
             raise FileNotFoundError(root)
-        files_all = list(iter_structure_files(root))
+        sources = manifest_sources(Path(ds["manifest"]), root) if ds.get("manifest") else {}
+        files_all = sorted(sources) if sources else list(iter_structure_files(root))
         files, sampling_used, n_groups = select_files_for_limit(
             files_all, ds, limit, sampling=sampling, sample_seed=sample_seed
         )
@@ -272,14 +276,16 @@ def extract(cfg, limit=None, write_details=False, sampling="auto", sample_seed=4
         else:
             print(f"[{name}] {len(files)} structures", flush=True)
         for i, path in enumerate(files, 1):
+            source = sources.get(path, path)
             if limit is not None and limit <= 20:
                 print(f"[{name}] {i}/{len(files)} {path.name}", flush=True)
             try:
-                sites, pairs, row = structure_features(path, name, priors, **params)
+                identity = {"structure_id": path.stem} if sources else {}
+                sites, pairs, row = structure_features(source, name, priors, **params, **identity)
             except Exception as exc:
                 sites, pairs = None, None
                 row = {
-                    "dataset": name, "structure_id": path.stem, "source_path": str(path),
+                    "dataset": name, "structure_id": path.stem, "source_path": str(source),
                     "parse_success": 0, "parse_error": f"descriptor_error: {type(exc).__name__}: {exc}"
                 }
             row["label_order"] = ds.get("label")

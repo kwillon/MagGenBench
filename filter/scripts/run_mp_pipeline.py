@@ -2,7 +2,8 @@
 """Run the four-branch Materials Project reference filter on prepared generators.
 
 Assumes:
-  PROJECT/data/generators/<generator>/cifs/*.cif
+  PROJECT/data/generators/<generator>/manifest.csv with --samples-root,
+  or a historical workspace with prepared CIFs in <generator>/cifs/
   PROJECT/filter/ installed as a Python package
   Bundled default model: filter/src/cifmagfilter/data/model/reference_filter.{npz,json}
 
@@ -17,6 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 from cifmagfilter.model import CIFMagFilter
+from prepare_benchmark import FIGURE4_COHORTS
 
 
 def run(*args):
@@ -28,6 +30,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--project", type=Path, default=Path("."))
     p.add_argument("--model-dir", type=Path, default=None)
+    p.add_argument("--samples-root", type=Path, help="Read original CIFs through cohort manifests.")
     p.add_argument("--limit", type=int, default=None,
                    help="Smoke-test cap per generator. Omit for the full run.")
     p.add_argument("--seed", type=int, default=42)
@@ -52,6 +55,14 @@ def main():
     datasets = []
     for folder in sorted(generators.iterdir()):
         if not folder.is_dir():
+            continue
+        if args.samples_root is not None:
+            manifest = folder / "manifest.csv"
+            if folder.name not in FIGURE4_COHORTS or not manifest.is_file():
+                p.error(f"Missing manifest or unknown Figure 4 cohort: {folder}")
+            datasets.append({"name": folder.name, "role": "query",
+                             "path": str(args.samples_root.resolve() / FIGURE4_COHORTS[folder.name]),
+                             "manifest": str(manifest)})
             continue
         cifdir = folder / "cifs"
         if not cifdir.is_dir():
