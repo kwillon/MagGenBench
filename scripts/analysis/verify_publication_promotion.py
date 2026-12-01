@@ -9,6 +9,7 @@ import subprocess
 
 from fontTools.ttLib import TTFont
 import pymupdf
+from mvpipeline.enrichment.standardized import sha256_file as digest
 
 
 PAPER = Path("paper/figures")
@@ -22,11 +23,6 @@ PALETTE = {"#7D9279", "#DDAA4F", "#DB8764", "#A94F4B", "#738BA1"}
 def rows(path):
     with path.open(encoding="utf-8", newline="") as stream:
         return list(csv.DictReader(stream))
-
-
-def digest(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def verify_artwork():

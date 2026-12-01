@@ -3,7 +3,6 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
-import hashlib
 from io import BytesIO
 import math
 from pathlib import Path
@@ -18,6 +17,7 @@ from mvpipeline.analysis.typography import (
     PUBLICATION_FINAL_INCREASE_PT, PUBLICATION_REVIEW_INCREASE_PT, _drawing_signature, _image_signature,
     ebrima_font_path, fix_ebrima_to_unicode,
 )
+from mvpipeline.enrichment.standardized import sha256_file as sha
 
 RELEASE = Path("reproduced/physical_evaluation/publication_release")
 PAPER = Path("paper/figures")
@@ -402,11 +402,6 @@ def render(key, source, output, *, final=False):
         preview.set_dpi(300, 300)
         preview.save(output / "preview_178mm" / f"{key}.png")
     return records
-
-
-def sha(path):
-    with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def input_fingerprints(sources):

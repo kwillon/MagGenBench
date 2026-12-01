@@ -2,7 +2,6 @@
 
 import argparse
 import csv
-import hashlib
 import io
 import json
 from pathlib import Path
@@ -29,6 +28,7 @@ from render_release_figure6 import (
 from mvpipeline.analysis.manuscript_figure3_v2 import save_manuscript_figure3
 from mvpipeline.analysis.publication_style import GENERATOR_COLORS
 from mvpipeline.analysis.typography import _numeric_tokens, ebrima_font_path
+from mvpipeline.enrichment.standardized import sha256_file as sha
 
 OUT = FINAL.parent / "layout_final"
 ANALYSIS = Path("scripts/analysis")
@@ -109,11 +109,6 @@ for key in SCREENING:
         CANDIDATES / ("strict_qualified_candidates.csv" if "strict" in key else "primary_qualified_candidates.csv"),
         *((CANDIDATES / "strict_zoom_window_counts.csv",) if key.endswith("zoom") else ()),
     ))
-
-
-def sha(path):
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def write_csv(path, rows, *, fieldnames=None):
