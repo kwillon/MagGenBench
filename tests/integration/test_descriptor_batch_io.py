@@ -2,18 +2,11 @@ from __future__ import annotations
 
 import csv
 
-from pymatgen.core import Lattice, Structure
 
 from mvpipeline.descriptors.batch import run_descriptor_batch
 from mvpipeline.descriptors.records import DESCRIPTOR_RECORD_FIELDS
 
-
-def simple_structure(symbol: str) -> Structure:
-    return Structure(
-        Lattice.cubic(3.0),
-        [symbol],
-        [[0.0, 0.0, 0.0]],
-    )
+from tests.fixtures import cubic_structure as simple_structure
 
 
 def test_run_descriptor_batch_writes_row_preserving_csv(tmp_path):

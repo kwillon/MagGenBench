@@ -1,20 +1,13 @@
 from __future__ import annotations
 
 import pytest
-from pymatgen.core import Lattice, Structure
 
 from mvpipeline.descriptors.structure import (
     compute_symmetry_descriptors,
     compute_unit_cell_descriptors,
 )
 
-
-def cubic_fe_structure() -> Structure:
-    return Structure(
-        Lattice.cubic(3.0),
-        ["Fe"],
-        [[0.0, 0.0, 0.0]],
-    )
+from tests.fixtures import cubic_structure as cubic_fe_structure
 
 
 def test_unit_cell_descriptors_for_cubic_structure():

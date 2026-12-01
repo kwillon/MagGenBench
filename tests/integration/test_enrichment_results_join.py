@@ -8,6 +8,8 @@ from mvpipeline.pipeline.enrichment_results_join import (
     run_enrichment_results_join,
 )
 
+from tests.fixtures import write_fixture_csv as write_csv
+
 
 ANNOTATION_FIELDS = [
     "sample_uid",
@@ -32,25 +34,6 @@ MAGNETISM_FIELDS = [
     "predicted_moment_value",
     "moment_unit",
 ]
-
-
-def write_csv(path, fieldnames, rows):
-    path.parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    with path.open(
-        "w",
-        newline="",
-        encoding="utf-8",
-    ) as handle:
-        writer = csv.DictWriter(
-            handle,
-            fieldnames=fieldnames,
-        )
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def read_csv(path):

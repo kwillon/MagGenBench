@@ -1,20 +1,13 @@
 from __future__ import annotations
 
 import pytest
-from pymatgen.core import Lattice, Structure
 
 from mvpipeline.descriptors.local_geometry import (
     compute_local_geometry_descriptors,
 )
 from mvpipeline.descriptors.records import LOCAL_GEOMETRY_FIELDS
 
-
-def cubic_fe_structure() -> Structure:
-    return Structure(
-        Lattice.cubic(3.0),
-        ["Fe"],
-        [[0.0, 0.0, 0.0]],
-    )
+from tests.fixtures import cubic_structure as cubic_fe_structure
 
 
 def test_local_geometry_schema_matches_record_contract():

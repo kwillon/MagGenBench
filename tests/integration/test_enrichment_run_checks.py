@@ -1,4 +1,3 @@
-import csv
 import os
 import subprocess
 import sys
@@ -12,25 +11,7 @@ from mvpipeline.pipeline.enrichment_run_checks import (
     check_manifest_preflight,
 )
 
-from tests.fixtures import REPO_ROOT
-
-
-def write_csv(path, fieldnames, rows):
-    path.parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-    with path.open(
-        "w",
-        newline="",
-        encoding="utf-8",
-    ) as handle:
-        writer = csv.DictWriter(
-            handle,
-            fieldnames=fieldnames,
-        )
-        writer.writeheader()
-        writer.writerows(rows)
+from tests.fixtures import REPO_ROOT, write_fixture_csv as write_csv
 
 
 def rows(*ids, status="ok"):

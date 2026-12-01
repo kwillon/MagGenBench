@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import pytest
-from pymatgen.core import Lattice, Structure
 
 from mvpipeline.descriptors.batch import extract_descriptor_rows
 from mvpipeline.descriptors.config import DescriptorRuntimeConfig
 from mvpipeline.descriptors.records import DESCRIPTOR_RECORD_FIELDS
+
+from tests.fixtures import cubic_structure as simple_structure
 
 
 def runtime_config() -> DescriptorRuntimeConfig:
@@ -20,14 +21,6 @@ def runtime_config() -> DescriptorRuntimeConfig:
         local_geometry_get_all_sites=False,
         local_geometry_use_weights=False,
         magnetic_screening_elements=frozenset({"Fe", "Co"}),
-    )
-
-
-def simple_structure(symbol: str) -> Structure:
-    return Structure(
-        Lattice.cubic(3.0),
-        [symbol],
-        [[0.0, 0.0, 0.0]],
     )
 
 
