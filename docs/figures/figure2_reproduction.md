@@ -71,6 +71,7 @@ available, reproduce the complete local figure:
 PYTHONPATH=src python scripts/illustrations/plot_manuscript_figure2_v2.py \
   --crystalformer-finetuned tables/03_features/phase5b_crystalformer_finetuned_with_classes.csv \
   --crystallm-finetuned tables/03_features/phase5b_crystallm_finetuned_with_classes.csv \
+  --figure-dir reproduced/validation/figure2_recheck \
   --check-expected
 ```
 
@@ -93,8 +94,8 @@ PYTHONPATH=src /mnt/tank/scratch/kkapranova/envs/maggenbench-magnetism/bin/pytho
   --check-expected
 ```
 
-Outputs are PNG (450 dpi), PDF and SVG in
-`reproduced/magnetic_descriptors/analysis_v2_magnetic/figures/`, with basename
+Outputs are PNG (450 dpi), PDF and SVG in the `--figure-dir` directory,
+which defaults to `reproduced/magnetic_descriptors/analysis_v2_magnetic/figures/`, with basename
 `manuscript_figure2_structural_overview_v2_preview`. The same directory
 contains `figure2_structural_qc_audit.csv` (counts, denominators, source
 paths and verification results) and `figure2_primary_rejection_percent.csv`.

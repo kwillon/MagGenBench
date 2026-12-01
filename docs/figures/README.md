@@ -3,41 +3,44 @@
 Run from the repository root with the project installed, or set `PYTHONPATH=src`.
 No model training or new structure generation is needed for publication plots.
 
-- [Figure 2](figure2_reproduction.md): full harmonized QC populations.
+- Figure 1 uses the author-supplied Illustrator export. The [canonical figure index](../../paper/figures/README.md) records its checksum status.
+- [Figure 2](figure2_reproduction.md) documents the full harmonized QC populations.
 - [Figure 3](figure3_reproduction.md): ten-set descriptors and frozen inputs.
 - [Figure 4](figure4_release_reconciliation.md): unified MP-only archive, historical Q75/Q95 discrepancy and frozen DFT summary.
 - [Historical Figure 4 and S1–S4 provenance](figure4_supp_provenance.md).
 - [Historical Figure 4](figure4_reproduction.md): previous statistical vectors and recalculation limitations.
-- [Figures 3/5 styling history](figures_3_5_polish.md).
-- Figure 5: selected release artwork uses complete Mode B and the 100 meV/atom and 0.5 T limits. The older total-energy/moment chart has a separate historical entry point.
-- Figure 6: `python scripts/illustrations/plot_fig06_diversity_adaptation_palette_preview.py`.
+- Figure 5 uses complete Mode B and the 100 meV/atom and 0.5 T limits.
+- Figure 6 uses the frozen compound-class and diversity tables via the publication renderer.
 - PCA: `python scripts/illustrations/plot_paper_pca.py` exports ten-set alternatives;
   the selected S2 is restored from the eight-set artwork (see current provenance).
 
 The [canonical figure map](../../paper/figures/README.md) identifies selected
-PDFs and frozen inputs. To rebuild the layout into a separate review folder:
+PDFs and frozen inputs. See the [reproduction map](../publication_reproduction_map.md)
+for the exact commands and input tables. To rebuild the current layout into a
+separate review folder:
 
 ```powershell
-.venv/Scripts/python.exe scripts/publication/render_figures.py --output reproduced/publication_layout_recheck
+.venv/Scripts/python.exe scripts/publication/render_figures.py --output reproduced/validation/publication_layout_recheck
 ```
 
 ## Figure 7
 
-Frozen numerical inputs retain their historical `figure8` identifiers.
-Canonical inputs: `tables/figure_sources/figure8/`; publication generator:
-`scripts/analysis/build_paper_multiobjective_figure.py`. Default PDF:
-`paper/figures/fig07_multiobjective.pdf`; default PNG:
-`reproduced/multiobjective/figure7/previews/fig07_multiobjective.png`.
-Existing outputs are protected. For a safe reproduction:
+Frozen inputs retain their historical `figure8` identifiers. The publication
+renderer delegates to `scripts/analysis/build_paper_multiobjective_figure.py`
+with the corrected release tables. It reuses the saved 20,000-weight S1
+distributions (seed 1984). Panel D sums the first five ranks in C.
+`scripts/analysis/build_paper_figure08.py` runs the historical analysis.
 
-```powershell
-.venv/Scripts/python.exe scripts/analysis/build_paper_multiobjective_figure.py --output-dir reproduced/multiobjective/figure7/recheck --audit-dir reproduced/multiobjective/figure7/recheck/audit
+## Historical design records
+
+The original landscape Figure 3 and the historical energy/moment scatter
+for Figure 5 have a separate protocol, with the original scientific and
+layout checks. Recover it and the retired Figure 8 wrapper from the milestone:
+
+```text
+git show milestone/physical-publication-095f6289:docs/figures/figures_3_5_polish.md
+git show milestone/physical-publication-095f6289:scripts/analysis/build_paper_figure08_hybrid.py
 ```
-
-Saved 20000-weight S1 distributions are reused (seed 1984). D sums C's first
-five ranks; no weights are resampled. The former `build_paper_figure08_hybrid.py` alias is recoverable from
-`milestone/physical-publication-095f6289`. Historical/alternative analyses remain
-available through `scripts/analysis/build_paper_figure08.py`.
 
 ## Supporting analyses
 
@@ -77,7 +80,8 @@ Ebrima revision:
 .venv/Scripts/python.exe scripts/illustrations/restyle_publication_typography.py --source-from-git --output-dir reproduced/validation/figure_typography/recheck
 ```
 
-Figure 1 is excluded by explicit guards. See `reproduced/figure_typography_audit.md`
-for the old/new text table, embedded-font checks and numerical-preservation proof.
-The subsequent font-size and Figure 6 spacing pass is documented in
-`reproduced/figure_layout_polish_audit.md`.
+Figure 1 is excluded by explicit guards. The old/new text table, embedded-font
+checks and numerical-preservation proof are available through
+`git show milestone/physical-publication-095f6289:reproduced/figure_typography_audit.md`.
+The subsequent font-size and Figure 6 spacing pass is documented in the
+[layout audit](../../reproduced/figure_layout_polish_audit.md).

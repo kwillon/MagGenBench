@@ -82,6 +82,20 @@ mvp
 
 Legacy phase names and archived scripts are not part of the public execution surface.
 
+| Script directory | Active role |
+|---|---|
+| `scripts/analysis/` | Scientific analyses, release source table builders and plotting helpers |
+| `scripts/publication/` | Publication rendering from frozen tables |
+| `scripts/illustrations/` | Individual native plot builders and historical plot recipes |
+| `scripts/validation/` | Structural QC and publication verification |
+| `scripts/reproduction/` | Frozen Figure 4 reproduction and environment comparison |
+| `scripts/maintenance/` | Repository inventories and artifact reconciliation |
+
+Test modules are grouped under `tests/unit/`, `tests/integration/`,
+`tests/regression/` and `tests/publication/`. Shared repository-backed
+fixtures live in `tests/fixtures/`. The whole benchmark suite runs with
+`python -m pytest tests`. CIFMagFilter has its own suite in `filter/tests/`.
+
 ## Frozen Analysis V1 Reproduction
 
 `maggenbench reproduce analysis-v1` is the documented one-command paper-reproduction target for Analysis v1. It regenerates analysis tables/statistics/figures from frozen required inputs without rerunning expensive model generation or enrichment.
@@ -114,6 +128,9 @@ Frozen invariants:
 
 The figure output contract is the 15-file set documented in `README.md`. Existing visual choices, filenames, cohort order, labels, and calculations are treated as regression-sensitive for Analysis v1.
 
+The [publication reproduction map](docs/publication_reproduction_map.md)
+connects each selected PDF to its frozen inputs and current rendering command.
+
 ## Current Analysis V2 Magnetic
 
 Current publication analysis consumes `tables/10_analysis_v2_magnetic/analysis_v2_magnetic.csv`, built deterministically from `tables/08_standardized_enrichment/` and `tables/09_descriptor_v2_magnetic/`. It supports structural, magnetic-domain, PCA, energy-magnetism, and diversity analyses. Generated audits, projections, and previews belong under `reproduced/`; manuscript-selected artifacts belong under `paper/`.
@@ -135,7 +152,6 @@ Generated or externally supplied areas:
 - `reports/`
 - `outputs/`
 - `reproduced/`
-- reproducible analysis outputs and figures under `reproduced/`
 - full production CIF collections
 - large model/checkpoint artifacts
 - local logs and caches
@@ -145,11 +161,45 @@ Provenance-only areas:
 - `archive/`
 - run-specific manifests, checksums, and README files
 
-Selected publication PDFs belong under `paper/figures/`; formatted Supporting
-Information belongs under `paper/supporting_information/`. Frozen numerical
-figure inputs/results are centralized in `tables/figure_sources/`, alongside
-the unchanged numbered table stages. Technical audits and previews belong
-under `reproduced/`; reproduction instructions are in `docs/figures/`.
+Selected publication PDFs and captions are in [paper/figures](paper/figures/README.md).
+Historical Supporting Information tables and methods are available at Git
+commit `cc20a46f` in `paper/supporting_information/`. Tracked frozen
+inputs are in `tables/figure_sources/`, alongside the numbered table stages.
+The [figure protocols](docs/figures/README.md) identify release inputs and
+plotting commands.
+
+| Output under `reproduced/` | Contents |
+|---|---|
+| `structural_qc/` | Structural retention, rejection diagnostics and workflow outputs |
+| `magnetic_descriptors/` | Descriptor releases, FT descriptors and magnetic-domain analyses |
+| `reference_evaluation/` | Reference scores, screening statistics and Figure 4 audits |
+| `physical_evaluation/` | Physical evaluation stages, cached inputs, checkpoints and the corrected release |
+| `diversity/` | Adaptation diversity and Figure 6 checks |
+| `multiobjective/` | Frozen scenarios, rankings, Figure 7 and its predecessor |
+| `supplementary/` | Supplementary diagnostics, including overlap and PCA |
+| `validation/` | Verification logs, publication layout reviews and migration evidence |
+| `fig04_mp_only/` and `fig04_mp_only_smact402/` | Two Figure 4 workspaces whose virtual environments depend on their installed paths |
+
+The corrected release lives in `physical_evaluation/publication_release/`.
+Its `generator_benchmark/layout_final/` contains the exact promoted PDFs,
+450 dpi PNGs, 178 mm proofs and promotion audit. Local caches and run outputs
+include ignored artifacts. `config/reproduced_locations.json` maps old
+directory names so frozen source inventories can retain their recorded paths.
+
+The `MagGenBench-inactive-previews-095f6289.zip` archive is stored alongside
+the original checkout. Its nine PNGs were restored to a temporary directory
+and verified against the [per-file manifest](reproduced/validation/active_consolidation/external_preview_archive.csv)
+before the originals were retired. Verify a copy of the archive against the
+[ZIP digest](reproduced/validation/active_consolidation/external_preview_archive.sha256)
+before extracting it to a separate directory.
+
+## Documentation by subject
+
+- [Installation and usage](README.md#installation) and [stage runners](docs/stage_runners.md)
+- [Scientific methodology](docs/SCIENTIFIC_CONVENTIONS.md) and [descriptor specification](docs/DESCRIPTOR_SPEC.md)
+- [Physical evaluation](docs/physical_evaluation.md), [magnetization](docs/magnetization_release.md), and [generator benchmark](docs/generator_physical_benchmark.md)
+- [Reproducibility and supplementary figures](docs/publication_reproduction_map.md) and [figure-specific protocols](docs/figures/README.md)
+- [Scientific audits](docs/final_physical_validation.md), [Figure 4 reconciliation](docs/figures/figure4_release_reconciliation.md), and [source provenance](docs/provenance.md)
 
 Current code should not import from `archive/`. Historical files remain only to explain how earlier artifacts were produced.
 

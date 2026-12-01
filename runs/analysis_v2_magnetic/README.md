@@ -8,7 +8,7 @@ a strict deterministic one-to-one join of two accepted canonical layers:
 
 The output is generated under:
 
-`reproduced/analysis_v2_magnetic/analysis_v2_magnetic.csv`
+`reproduced/magnetic_descriptors/analysis_v2_magnetic/analysis_v2_magnetic.csv`
 
 The accepted canonical Analysis v2 magnetic artifact is:
 

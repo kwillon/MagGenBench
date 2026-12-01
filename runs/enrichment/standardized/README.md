@@ -88,7 +88,7 @@ Crys-JEPA remains a comparator cohort, not a fifth core baseline model family.
 
 `run.sh` writes generated outputs under:
 
-`reproduced/standardized_enrichment/`
+`reproduced/magnetic_descriptors/standardized_enrichment/`
 
 Override paths with:
 
