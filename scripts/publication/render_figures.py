@@ -28,6 +28,7 @@ from render_release_figure6 import (
     NEW_SOURCES, OLD_DIVERSITY, historical_figure6, polish_figure6_bar_layout, render_top,
 )
 from mvpipeline.analysis.manuscript_figure3_v2 import save_manuscript_figure3
+from mvpipeline.analysis.artifact_paths import resolve_artifact_path
 from mvpipeline.analysis.publication_style import GENERATOR_COLORS
 from mvpipeline.analysis.typography import _numeric_tokens, ebrima_font_path
 from mvpipeline.enrichment.standardized import sha256_file as sha
@@ -80,9 +81,10 @@ PROVENANCE = {
     "figure6": (ILLUSTRATIONS / "plot_fig06_diversity_adaptation_palette_preview.py", (
         NEW_SOURCES / "fig06_compound_classes.csv", NEW_SOURCES / "fig06_diversity_summary.csv",
     )),
-    "figure7": (ANALYSIS / "build_paper_multiobjective_figure.py", tuple(sorted(
-        SOURCE.glob("figure08_scenario_*_v2.csv")
-    ))),
+    "figure7": (ANALYSIS / "build_paper_multiobjective_figure.py", tuple(
+        resolve_artifact_path(SOURCE / f"figure08_scenario_{metric}_v2.csv")
+        for metric in ("metrics", "rankings", "pareto")
+    )),
     "supp01": (ILLUSTRATIONS / "plot_paper_pca.py", (
         PCA / "composition_scores.csv", PCA / "magnetic_geometry_scores.csv",
         PCA / "composition_centroids.csv", PCA / "pca_audit.json",
@@ -178,7 +180,7 @@ def render_native(temp, selected):
             shutil.copyfile(temp / f"{EVALUATOR_KEYS[key]}.pdf", OUT / f"{key}.pdf")
 
 
-def check_pdf(path, previous):
+def check_pdf(path, previous, key):
     with fitz.open(path) as document, fitz.open(previous) as before:
         page, = document
         spans = [span for block in page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)["blocks"]
@@ -193,17 +195,17 @@ def check_pdf(path, previous):
         now_numbers = _numeric_tokens(page.get_text())
         previous_numbers = _numeric_tokens(before[0].get_text())
         balanced = now_numbers == previous_numbers
-        if path.stem in DETAIL:
+        if key in DETAIL:
             assert balanced and not outside and not page.get_images(), (path, outside, len(page.get_images()))
         colors = {"#" + "".join(f"{round(255 * channel):02X}" for channel in color)
                   for drawing in page.get_drawings() for color in (drawing["fill"], drawing["color"])
                   if color is not None and len(color) == 3}
         colors.update(f"#{span['color']:06X}" for span in spans)
         model_palette = set(GENERATOR_COLORS.values()).issubset(colors)
-        if path.stem in {"figure3", "supp_magnetization", "supp_generator_physical_benchmark",
+        if key in {"figure3", "supp_magnetization", "supp_generator_physical_benchmark",
                          "supp_generator_structure_preview", *SCREENING, *EVALUATOR_KEYS}:
             assert model_palette, (path, set(GENERATOR_COLORS.values()) - colors)
-        return dict(figure=path.stem, previous_width_pt=round(before[0].rect.width, 2),
+        return dict(figure=key, previous_width_pt=round(before[0].rect.width, 2),
                     width_pt=round(page.rect.width, 2), height_pt=round(page.rect.height, 2),
                     text_spans=len(spans), outside_text_spans=" | ".join(outside),
                     embedded_ebrima_regular=True, raster_objects=len(page.get_images()),
@@ -250,16 +252,17 @@ def ink_alerts(page, glyph_bounds):
     return clipped, collisions
 
 
-def write_ink_review():
+def write_ink_review(artwork):
     with TTFont(ebrima_font_path()) as font:
         glyphs = font["glyf"]
         em = font["head"].unitsPerEm
         glyph_bounds = {code: tuple(getattr(glyphs[name], attr) / em for attr in ("xMin", "yMin", "xMax", "yMax"))
                         for code, name in font.getBestCmap().items() if hasattr(glyphs[name], "xMin")}
     rows = []
-    for key in sorted(SOURCES):
-        for edition, directory in (("previous", FINAL), ("latest", OUT)):
-            with fitz.open(directory / f"{key}.pdf") as document:
+    for key, current in artwork.items():
+        previous = resolve_artifact_path(FINAL / f"{key}.pdf")
+        for edition, path in (("previous", previous), ("latest", current)):
+            with fitz.open(path) as document:
                 clipped, overlaps = ink_alerts(document[0], glyph_bounds)
             rows.append(dict(figure=key, edition=edition,
                              potential_clips=" | ".join(sorted(clipped)),
@@ -267,8 +270,7 @@ def write_ink_review():
     write_csv(OUT / "text_bounding_boxes.csv", rows)
 
 
-def export_pngs(path):
-    key = path.stem
+def export_pngs(path, key):
     with fitz.open(path) as document:
         page, = document
         if key in CORRECTED:
@@ -296,15 +298,15 @@ def contact_sheet():
     sheet.save(OUT / "contact_sheet.png")
 
 
-def inventory():
+def inventory(artwork, canonical_paths):
     records = []
     for key in ("figure1", "figure2", *sorted(SOURCES)):
-        canonical = PAPER / CANONICAL[key] if key in CANONICAL else None
+        canonical = canonical_paths.get(key)
         old = canonical if key == "figure1" else (
             RELEASE.parent / "publication_typography/figure2.pdf" if key == "figure2"
-            else FINAL / f"{key}.pdf"
+            else resolve_artifact_path(FINAL / f"{key}.pdf")
         )
-        current = OUT / f"{key}.pdf" if key in SOURCES else old
+        current = artwork.get(key, old)
         plotting, data = PROVENANCE[key]
         assert plotting.is_file() and all(path.is_file() for path in data), (key, plotting, data)
         selected = bool(canonical and sha(current) == sha(canonical))
@@ -338,12 +340,20 @@ def main():
     args = parser.parse_args()
     if args.output.resolve().is_relative_to(Path("paper").resolve()):
         parser.error("Use a separate reproduction directory")
-    if (PAPER / "promotion_history.csv").exists() and args.output.resolve() == OUT.resolve():
+    if args.output.resolve().is_relative_to(OUT.resolve()):
         parser.error("The approved layout is frozen. Pass --output to reproduce into a separate directory.")
+    if args.output.resolve().is_relative_to(FINAL.resolve()):
+        parser.error("Use a directory outside the approved typography package")
     OUT = args.output
     full_package = args.figures is None
     selected = set(CORRECTED if full_package else args.figures)
     keys = sorted(SOURCES if full_package else selected)
+    for key in selected:
+        target = OUT / f"{key}.pdf"
+        if target.exists() or target.is_symlink():
+            parser.error(f"Existing render target {target}; choose a fresh output directory")
+    with (PAPER / "promotion_history.csv").open(encoding="utf-8", newline="") as stream:
+        canonical_paths = {row["figure"]: Path(row["canonical_path"]) for row in csv.DictReader(stream)}
     protected = set(PAPER.glob("*.pdf")) | set(FINAL.rglob("*.*")) | set(TABLES.rglob("*.csv"))
     protected.add(FIGURES["figure2"])
     protected.add(RELEASE.parent / "publication_typography/figure2.pdf")
@@ -355,30 +365,33 @@ def main():
     if saved_integrity.exists():
         with saved_integrity.open(encoding="utf-8", newline="") as stream:
             for record in csv.DictReader(stream):
-                path = Path(record["path"])
+                path = resolve_artifact_path(record["path"])
                 assert sha(path) == record["before_sha256"], f"Protected input changed since prior render: {path}"
     for subdir in ("detail_previews", "preview_178mm"):
         (OUT / subdir).mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT) as directory:
         render_native(Path(directory), selected)
     rows = []
+    artwork = {}
     for key in keys:
-        previous = FINAL / f"{key}.pdf"
-        path = OUT / previous.name
-        new_copy = key not in CORRECTED and not path.exists()
-        if new_copy:
-            shutil.copyfile(previous, path)
-        rows.append(check_pdf(path, previous))
-        if key in selected or new_copy or not (OUT / "preview_178mm" / f"{key}.png").exists():
-            export_pngs(path)
+        previous = resolve_artifact_path(FINAL / f"{key}.pdf")
+        path = OUT / f"{key}.pdf" if key in selected else previous
+        result = check_pdf(path, previous, key)
+        export_pngs(path, key)
+        canonical = canonical_paths.get(key)
+        if key in selected and canonical is not None and sha(path) == sha(canonical):
+            path.unlink()
+            path = canonical
+        artwork[key] = path
+        rows.append(dict(result, resolved_pdf=path.as_posix()))
         with Image.open(OUT / f"{key}.png") as image, Image.open(OUT / "preview_178mm" / f"{key}.png") as proof:
             assert all(abs(dpi - 450) < .02 for dpi in image.info["dpi"]), key
             assert abs(proof.width / proof.info["dpi"][0] * 25.4 - 178) < .1, key
     write_csv(OUT / "render_checks.csv", rows)
     if full_package:
-        write_ink_review()
+        write_ink_review(artwork)
         contact_sheet()
-        inventory()
+        inventory(artwork, canonical_paths)
     integrity = [dict(path=path, before_sha256=before, after_sha256=sha(path))
                  for path, before in original.items()]
     assert all(row["before_sha256"] == row["after_sha256"] for row in integrity)

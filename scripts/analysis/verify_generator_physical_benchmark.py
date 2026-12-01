@@ -1,6 +1,5 @@
 """Verify cohort accounting, sensitivity ranks, and publication package hashes."""
 
-import csv
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
@@ -11,16 +10,13 @@ from PIL import Image
 
 from build_generator_physical_benchmark import COHORT, ENERGY, MASTER, ORDER, OUT, POL, SIGNED, sha256_file
 from build_generator_publication_typography import FINAL, SOURCES
-
-
-def read(path):
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
+from mvpipeline.analysis.artifact_paths import resolve_artifact_path
+from mvpipeline.pipeline.enrichment_run_checks import read_csv_rows as read
 
 
 def check_inputs(path):
     for row in read(path):
-        assert sha256_file(Path(row["input"])) == row["before_sha256"] == row["after_sha256"], row["input"]
+        assert sha256_file(resolve_artifact_path(row["input"])) == row["before_sha256"] == row["after_sha256"], row["input"]
 
 
 def verify():
@@ -67,8 +63,8 @@ def verify():
             assert sha256_file(Path(row["cif_path"])) == row["cif_sha256"]
     for line in (FINAL / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
         digest, filename = line.split("  ", 1)
-        assert sha256_file(FINAL / filename) == digest
-    assert {p.stem for p in FINAL.glob("*.pdf")} == set(SOURCES)
+        assert sha256_file(resolve_artifact_path(FINAL / filename)) == digest
+    assert all(resolve_artifact_path(FINAL / f"{figure}.pdf").is_file() for figure in SOURCES)
     for figure in SOURCES:
         with Image.open(FINAL / f"{figure}.png") as png:
             assert all(abs(n - 450) < .02 for n in png.info["dpi"])

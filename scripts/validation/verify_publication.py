@@ -9,6 +9,7 @@ import subprocess
 
 from fontTools.ttLib import TTFont
 import pymupdf
+from mvpipeline.analysis.artifact_paths import resolve_artifact_path
 from mvpipeline.enrichment.standardized import sha256_file as digest
 
 
@@ -37,7 +38,10 @@ def verify_artwork():
             history = subprocess.check_output(["git", "show", f"{row['restore_commit']}:{path.as_posix()}"])
             assert hashlib.sha256(history).hexdigest() == row["old_sha256"]
         if row["approved_preview"]:
-            assert sha == digest(Path(row["approved_preview"]))
+            preview = Path(row["approved_preview"])
+            assert sha == digest(resolve_artifact_path(preview))
+            if preview.is_file():
+                assert sha == digest(preview)
             with pymupdf.open(path) as document:
                 page, = document
                 assert page.get_fonts()
@@ -65,10 +69,10 @@ def verify_artwork():
     assert not set(mismatches) - {PAPER / "fig01_pipeline.pdf"}
     for line in (LAYOUT / "SHA256SUMS.txt").read_text().splitlines():
         sha, relative = line.split("  ", 1)
-        assert digest(LAYOUT / relative) == sha
+        assert digest(resolve_artifact_path(LAYOUT / relative)) == sha
     replaced = {Path(r["canonical_path"]) for r in records if r["restore_commit"]}
     frozen = [r for r in rows(LAYOUT / "input_integrity.csv") if Path(r["path"]) not in replaced]
-    assert all(digest(Path(r["path"])) == r["before_sha256"] for r in frozen)
+    assert all(digest(resolve_artifact_path(r["path"])) == r["before_sha256"] for r in frozen)
     return len(expected), len(frozen), sum(Path(r["path"]).suffix == ".csv" for r in frozen), mismatches
 
 
