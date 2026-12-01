@@ -4,9 +4,10 @@ import numpy as np
 import pandas as pd
 
 from plot_final_figure5_polish import B_SCREEN, COHORT, ID, PB, POL, figure5, style
+from mvpipeline.thermodynamics.stage4_statistics import RELEASE_SCREENS
 
 
-SCREENING = {"figure5": (100, .5, False), "supp_strict_screening": (25, 1.5, True)}
+SCREENING = {"figure5": RELEASE_SCREENS["primary"], "supp_strict_screening": RELEASE_SCREENS["strict"]}
 QUADRANTS = ("I", "II", "III", "IV")
 
 

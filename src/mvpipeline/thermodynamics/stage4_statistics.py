@@ -18,6 +18,8 @@ from .stage4_validation import unique_index
 THRESHOLDS = (25, 50, 100)
 JOINT_THRESHOLDS = (0, *THRESHOLDS)
 POLARIZATION_THRESHOLDS = (0.1, 0.5, 1.0, 1.5)
+# Complete Mode B release screens: meV/atom, T, and strict polarization.
+RELEASE_SCREENS = {"primary": (100, 0.5, False), "strict": (25, 1.5, True)}
 VARIANTS = {"signed": "", "magnitude": "_magnitude", "clipped": "_clip_at_zero"}
 MAGNETIC_COLUMNS = {
     "dxmag_moment_muB_per_formula_unit": "magnetism_predicted_moment_value",

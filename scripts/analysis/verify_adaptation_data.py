@@ -8,11 +8,9 @@ from __future__ import annotations
 import argparse
 import array
 from collections import Counter
-import csv
 from decimal import Decimal
 from fractions import Fraction
 import gzip
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -22,21 +20,15 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+from mvpipeline.enrichment.standardized import sha256_file as sha256
+from mvpipeline.pipeline.enrichment_run_checks import read_csv_rows as read_csv
 PACKAGE = ROOT / "adaptation_data"
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
-
-
-def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def read_csv(path):
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
 
 
 def literal_pickle(path):

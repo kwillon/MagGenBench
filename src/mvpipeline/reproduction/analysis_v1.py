@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import hashlib
+import hashlib  # Retained for the frozen fixture API.
+
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,6 +23,7 @@ from mvpipeline.analysis.unified import (
     run_unified_analysis,
 )
 from mvpipeline.io.stage_tables import read_stage_csv
+from mvpipeline.enrichment.standardized import sha256_file
 
 
 ANALYSIS_V1_MANIFEST_RELATIVE_PATH = Path(
@@ -118,14 +120,6 @@ def parse_sha256_manifest(path: str | Path) -> list[Sha256ManifestEntry]:
     if not entries:
         raise ReproductionError(f"Empty sha256 manifest: {manifest_path}")
     return entries
-
-
-def sha256_file(path: str | Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def require_sha256(path: str | Path, *, expected: str, label: str) -> None:

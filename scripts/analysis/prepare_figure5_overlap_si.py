@@ -6,7 +6,6 @@ reproduced/supplementary/figure5_overlap; all checks precede publication-file wr
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 from pathlib import Path
 
@@ -18,6 +17,7 @@ from mvpipeline.analysis.figure5_overlap import (
     common_edges, fixed_directions, load_population, standardize,
 )
 from mvpipeline.analysis.artifact_paths import resolve_artifact_path
+from mvpipeline.enrichment.standardized import sha256_file as sha256
 
 INPUT = Path("tables/figure_sources/figure5_overlap")
 OUTPUT = Path("paper/supporting_information")
@@ -26,10 +26,6 @@ TITLE = ("Table S7. Pairwise distribution overlap and sliced Wasserstein-1 dista
          "between generator families in the predicted energy–magnetism space.")
 HEADERS = ("Generator family pair", "OVL (15 × 15 grid)",
            "95% bootstrap CI for OVL", "SWD₁", "95% bootstrap CI for SWD₁")
-
-
-def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def mass(points, edges, weights=None):

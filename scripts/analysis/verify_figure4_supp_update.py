@@ -1,6 +1,5 @@
 """Audit selected Figure 4/S1-S4, archives and unrelated protected files."""
 from pathlib import Path
-import hashlib
 import io
 import json
 import re
@@ -16,10 +15,7 @@ FIGURES=ROOT/'paper/figures'
 BASELINE='7ca61b64858134c2dbc72bbec0a7bcef21893473'
 sys.path.insert(0,str(ROOT/'src'))
 from mvpipeline.analysis.typography import _drawing_signature, _image_signature, _numeric_tokens
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+from mvpipeline.enrichment.standardized import sha256_file as sha
 
 
 def git_bytes(path):

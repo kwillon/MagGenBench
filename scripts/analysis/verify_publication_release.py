@@ -1,6 +1,5 @@
 """Verify released tables, render figure proofs, and inventory output hashes."""
 
-import csv
 from io import BytesIO
 import json
 from pathlib import Path
@@ -14,11 +13,7 @@ from audit_periodic_geometry import CO, STAGE
 from build_physical_publication_release import OUT
 from mvpipeline.analysis.publication_style import GENERATOR_COLORS
 from mvpipeline.enrichment.standardized import sha256_file
-
-
-def rows(path):
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
+from mvpipeline.pipeline.enrichment_run_checks import read_csv_rows as rows
 
 
 def verify_tables():

@@ -1,8 +1,8 @@
 """Style frozen MP-only tables; never extract descriptors or publish a PDF."""
 import argparse
-import hashlib
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import matplotlib as mpl
@@ -10,6 +10,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+from mvpipeline.enrichment.standardized import sha256_file as sha
 
 
 def module(name, path):
@@ -17,10 +19,6 @@ def module(name, path):
     obj = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(obj)
     return obj
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():

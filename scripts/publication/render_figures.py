@@ -32,6 +32,7 @@ from mvpipeline.analysis.artifact_paths import resolve_artifact_path
 from mvpipeline.analysis.publication_style import GENERATOR_COLORS
 from mvpipeline.analysis.typography import _numeric_tokens, ebrima_font_path
 from mvpipeline.enrichment.standardized import sha256_file as sha
+from mvpipeline.thermodynamics.stage4_statistics import RELEASE_SCREENS
 
 OUT = FINAL.parent / "layout_final"
 ANALYSIS = Path("scripts/analysis")
@@ -46,10 +47,10 @@ F3_PLOTS = SOURCE / "figure3_release_plot_inputs.csv"
 F3_COUNTS = SOURCE / "figure3_release_availability.csv"
 F4_STATISTICS = RELEASE / "figure4_unified_archive/figure4_unified_statistics.csv"
 SCREENING = {
-    "figure5": {"quadrants": (100, .5)},
-    "supp_figure5_full_range": {"focused": False, "screening_guides": (100, .5)},
-    "supp_strict_screening": {"quadrants": (25, 1.5), "full_screening": True},
-    "supp_strict_screening_zoom": {"quadrants": (25, 1.5), "view_bounds": ((0, 100), (0, 3))},
+    "figure5": {"quadrants": RELEASE_SCREENS["primary"][:2]},
+    "supp_figure5_full_range": {"focused": False, "screening_guides": RELEASE_SCREENS["primary"][:2]},
+    "supp_strict_screening": {"quadrants": RELEASE_SCREENS["strict"][:2], "full_screening": True},
+    "supp_strict_screening_zoom": {"quadrants": RELEASE_SCREENS["strict"][:2], "view_bounds": ((0, 100), (0, 3))},
 }
 EVALUATOR_KEYS = {
     "supp_evaluator_near_hull": "hull_evaluator_polished",

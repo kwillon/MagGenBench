@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import argparse
-import csv
 from pathlib import Path
 
 from mvpipeline.pipeline.enrichment_results_join import (
     run_enrichment_results_join,
 )
+from mvpipeline.enrichment.standardized import read_csv as read_rows
 
 
 def parse_args() -> argparse.Namespace:
@@ -18,15 +18,6 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--magnetism", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     return p.parse_args()
-
-
-def read_rows(path: Path) -> tuple[list[str], list[dict[str, str]]]:
-    with path.open(
-        newline="",
-        encoding="utf-8-sig",
-    ) as handle:
-        reader = csv.DictReader(handle)
-        return list(reader.fieldnames or []), list(reader)
 
 
 def main() -> None:

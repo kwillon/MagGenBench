@@ -10,7 +10,9 @@ import subprocess
 from fontTools.ttLib import TTFont
 import pymupdf
 from mvpipeline.analysis.artifact_paths import resolve_artifact_path
+from mvpipeline.analysis.publication_style import GENERATOR_COLORS
 from mvpipeline.enrichment.standardized import sha256_file as digest
+from mvpipeline.thermodynamics.stage4_statistics import RELEASE_SCREENS
 
 
 PAPER = Path("paper/figures")
@@ -18,7 +20,7 @@ RELEASE = Path("reproduced/physical_evaluation/publication_release")
 LAYOUT = RELEASE / "generator_benchmark/layout_final"
 SOURCE = RELEASE / "source_tables"
 CANDIDATES = RELEASE / "candidate_characterization"
-PALETTE = {"#7D9279", "#DDAA4F", "#DB8764", "#A94F4B", "#738BA1"}
+PALETTE = set(GENERATOR_COLORS.values())
 
 
 def rows(path):
@@ -98,15 +100,12 @@ def verify_numbers():
     points = rows(SOURCE / "figure5_plot_points.csv")
     assert len(points) == 11210 == len({row["structure_id"] for row in points})
     assert {row["structure_id"] for row in points} <= retained
-    regimes = {
-        "primary": (100, .5, False, 1223),
-        "strict": (25, 1.5, True, 87),
-    }
-    for key, (hull, pol, strict, expected) in regimes.items():
+    expected_counts = {"primary": 1223, "strict": 87}
+    for key, (hull, pol, strict) in RELEASE_SCREENS.items():
         ids = {r["structure_id"] for r in points if float(r["screening_b_meV_per_atom"]) <= hull
                and (float(r["predicted_magnetic_polarization_T"]) > pol if strict
                     else float(r["predicted_magnetic_polarization_T"]) >= pol)}
-        assert len(ids) == expected
+        assert len(ids) == expected_counts[key]
         assert ids == {r["structure_id"] for r in rows(CANDIDATES / f"{key}_qualified_candidates.csv")}
     counts = rows(SOURCE / "figure5_display_counts.csv")
     assert [sum(int(r[field]) for r in counts) for field in

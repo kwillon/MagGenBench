@@ -17,10 +17,7 @@ from matplotlib.cbook import boxplot_stats
 import numpy as np
 import pymupdf as fitz
 from mvpipeline.analysis import manuscript_figure3_v2 as figure3
-
-
-def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+from mvpipeline.enrichment.standardized import sha256_file as sha
 
 
 def main():

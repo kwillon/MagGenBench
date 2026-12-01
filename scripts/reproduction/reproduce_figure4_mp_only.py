@@ -6,7 +6,6 @@ Preparation registers canonical CIFs in manifests.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -19,13 +18,11 @@ from importlib.metadata import distributions, version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src"))
+from mvpipeline.enrichment.standardized import sha256_file as digest
 DEFAULT_OUTPUT = ROOT / "reproduced/fig04_mp_only"
 MODEL = ROOT / "filter/src/cifmagfilter/data/model"
 FIGURE_BASELINE = "907d98ffca4f04a9db46363251db8fdd284bbcca"
-
-
-def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def load_script(name, path):

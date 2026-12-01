@@ -12,6 +12,7 @@ import pandas as pd
 
 from build_candidate_publication import BASE, OUT as CANDIDATES, RELEASE, sha256_file
 from mvpipeline.analysis.publication_style import GENERATOR_COLORS
+from mvpipeline.thermodynamics.stage4_statistics import RELEASE_SCREENS as SCREENS
 from mvpipeline.analysis.typography import apply_ebrima_typography
 from mvpipeline.thermodynamics.stage4_statistics import joint_counts
 
@@ -32,7 +33,6 @@ ORDER = {
     "crystallm_baseline": "CrystaLLM Base", "crystallm_finetuned": "CrystaLLM FT",
     "crysjepa_base": "Crys-JEPA Base", "crysjepa_refined": "Crys-JEPA Refined",
 }
-SCREENS = {"primary": (100, .5, False), "strict": (25, 1.5, True)}
 QUADRANTS = ("I", "II", "III", "IV")
 
 
