@@ -19,3 +19,5 @@ where = ["src"]
 mvp = "cli.app:app"
 maggenbench = "mvpipeline.cli:app"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
