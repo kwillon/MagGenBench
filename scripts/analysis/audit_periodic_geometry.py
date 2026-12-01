@@ -132,7 +132,7 @@ def main():
                     ("calculation_status", "signed_hull_distance_eV_per_atom", "screening_hull_distance_eV_per_atom")]]],
                   on=ID, validate="one_to_one").to_csv(OUT / "periodic_qc_changed_candidates.csv", index=False, lineterminator="\n")
     detail = pd.DataFrame(magnetism_and_coverage(raw, "historical") + magnetism_and_coverage(after, "corrected_sensitivity"))
-    budget = pd.read_csv(BASE / "final_validation/generation_budget_verified.csv").set_index(COHORT)
+    budget = pd.read_csv(BASE / "stage4/generation_budget.csv").set_index(COHORT)
     for key in detail.group.unique():
         ids = budget.index if key == "all" else [key] if key in budget.index else budget.index[budget.generator.eq(key)]
         detail.loc[detail.group.eq(key), "actual_generated"] = int(budget.loc[ids].generated_candidates.sum())

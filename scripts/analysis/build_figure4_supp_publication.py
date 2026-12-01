@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'src'))
@@ -51,15 +52,15 @@ def main():
     from matplotlib.text import Text
     from matplotlib.font_manager import FontProperties
 
-    # Assemble the coauthor's expected input bundle without duplicating the DFT source.
-    bundle = args.output/'inputs'
-    bundle.mkdir(exist_ok=True)
-    for name in ('figure_statistics.csv','reference_confusion_counts.csv','branch_confusion_counts.csv'):
-        shutil.copyfile(data/name,bundle/name)
-    shutil.copyfile(ROOT/'tables/figure_sources/DFT_figure4D_updated.csv',bundle/'DFT_figure4D_updated.csv')
-    stat,dft,ref,branch = coauthor.read_inputs(bundle)
+    # The archived coauthor loader expects its four inputs in one directory.
+    with tempfile.TemporaryDirectory() as temporary:
+        bundle = Path(temporary)
+        for name in ('figure_statistics.csv','reference_confusion_counts.csv','branch_confusion_counts.csv'):
+            shutil.copyfile(data/name,bundle/name)
+        shutil.copyfile(data.parent/'DFT_figure4D_updated.csv',bundle/'DFT_figure4D_updated.csv')
+        _,dft,ref,branch = coauthor.read_inputs(bundle)
     dftsum = coauthor.dft_summary(dft)
-    dftsum.to_csv(args.output/'Figure4D_summary.csv')
+    pd.testing.assert_frame_equal(dftsum, pd.read_csv(data/'Figure4D_summary.csv', index_col='dataset'))
 
     if args.verify_reference_counts:
         sys.path.insert(0,str(ROOT/'filter/src'))

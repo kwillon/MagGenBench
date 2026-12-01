@@ -21,6 +21,7 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
+from mvpipeline.analysis.artifact_paths import resolve_artifact_path
 from mvpipeline.analysis.plotting_v2 import (
     apply_analysis_v2_publication_style,
 )
@@ -78,7 +79,7 @@ def main(argv=None):
     existing = [p for p in paths + [args.audit_dir / n for n in audit_names] if p.exists()]
     if existing:
         parser.error("Refusing to overwrite existing outputs: " + ", ".join(map(str, existing)))
-    source_paths = [(args.source_dir or REPO / "tables/figure_sources/figure8").resolve() / f"figure08_scenario_{n}_v2.csv"
+    source_paths = [resolve_artifact_path((args.source_dir or REPO / "tables/figure_sources/figure8").resolve() / f"figure08_scenario_{n}_v2.csv")
                     for n in ("metrics", "rankings", "pareto")]
     protected = [*sorted((REPO / "paper/figures").glob("*.pdf")),
                  *sorted((REPO / "paper/figures").glob("*.png")),

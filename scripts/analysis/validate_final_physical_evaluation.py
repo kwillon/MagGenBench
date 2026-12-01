@@ -296,7 +296,10 @@ def main():
     save(bias_groups(paired), "signed_bias_strata")
     save(bootstrap_shifts(paired), "population_shift_confidence")
     save(overlap_comparison(paired), "figure5_physical_overlap")
-    save(budgets.reset_index(), "generation_budget_verified")
+    pd.testing.assert_frame_equal(
+        budgets.reset_index(),
+        pd.read_csv(BASE / "stage4/generation_budget.csv"),
+    )
     print(f"Validated {len(data):,} frozen rows and analyzed {len(paired):,} common complete rows.")
 
 

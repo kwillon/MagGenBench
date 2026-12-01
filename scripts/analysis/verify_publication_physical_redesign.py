@@ -57,7 +57,7 @@ def check_panel_data():
             raise ValueError(f"Population is not conserved in {name}")
         np.testing.assert_allclose(table.fraction_of_population, table["count"] / len(paired), atol=1e-12, rtol=0)
 
-    budget = pd.read_csv(BASE / "final_validation/generation_budget_verified.csv").set_index(COHORT)
+    budget = pd.read_csv(BASE / "stage4/generation_budget.csv").set_index(COHORT)
     y = source(f"{ALT2}_d_yield")
     for row in y.itertuples():
         pool = (paired if row.population == "common_complete" else full)
