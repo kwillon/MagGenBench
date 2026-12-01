@@ -59,6 +59,8 @@ The historical CrystalFormer FT Q75/Q95 discrepancy and the 1,999 scored
 denominator are documented in the [Figure 4 reconciliation](docs/figures/figure4_release_reconciliation.md).
 The [publication figure map](paper/figures/README.md) lists the selected PDFs,
 captions, inputs and restoration information.
+The [reproduction map](docs/publication_reproduction_map.md) connects each
+selected result to its inputs and plotting entry point.
 
 ## CIFMagFilter — Magnetic reference screening
 
