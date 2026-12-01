@@ -49,7 +49,7 @@ Incomplete reference pools can affect comparisons, and complete-case energy dist
 .venv/Scripts/python.exe scripts/analysis/build_generator_physical_benchmark.py
 .venv/Scripts/python.exe scripts/analysis/build_generator_structure_preview.py
 .venv/Scripts/python.exe scripts/analysis/build_generator_publication_typography.py
-.venv/Scripts/python.exe -m pytest tests/test_generator_physical_benchmark.py tests/test_candidate_publication.py tests/test_publication_screening.py tests/test_publication_typography.py tests/test_manuscript_figure5_v2.py -q -p no:cacheprovider --junitxml=reproduced/physical_evaluation/publication_release/generator_benchmark/targeted.xml
+.venv/Scripts/python.exe -m pytest tests/publication/test_generator_physical_benchmark.py tests/publication/test_candidate_publication.py tests/publication/test_publication_screening.py tests/publication/test_publication_typography.py tests/publication/test_manuscript_figure5_v2.py -q -p no:cacheprovider --junitxml=reproduced/physical_evaluation/publication_release/generator_benchmark/targeted.xml
 .venv/Scripts/python.exe scripts/analysis/verify_generator_physical_benchmark.py
 ```
 

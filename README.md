@@ -355,13 +355,13 @@ Run the lightweight container regression target:
 
 ```bash
 docker compose run --rm analysis python -m pytest -q \
-  tests/test_analysis_v1_figures.py \
-  tests/test_maggenbench_cli.py \
-  tests/test_reproduction_analysis_v1.py \
-  tests/test_unified_analysis.py \
-  tests/test_analysis_cohorts.py \
-  tests/test_analysis_plotting.py \
-  tests/test_dependency_light_imports.py
+  tests/publication/test_analysis_v1_figures.py \
+  tests/integration/test_maggenbench_cli.py \
+  tests/regression/test_reproduction_analysis_v1.py \
+  tests/integration/test_unified_analysis.py \
+  tests/unit/test_analysis_cohorts.py \
+  tests/unit/test_analysis_plotting.py \
+  tests/integration/test_dependency_light_imports.py
 ```
 
 For real Analysis v1 reproduction, mount externally supplied frozen artifacts and write outputs to a host-visible directory:

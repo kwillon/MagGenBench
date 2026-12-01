@@ -145,7 +145,7 @@ exact non-whitespace character multisets with its source artwork, verifies the
 archives against the pinned pre-update Git version, checks unrelated figures/SI, and
 updates the PDF checksums. Its report and final previews are under
 `reproduced/reference_evaluation/figure4_supp_update/final/`. The existing
-`tests/test_publication_typography.py` suite passed all six tests.
+`tests/publication/test_publication_typography.py` suite passed all six tests.
 `git diff --check` passed. The pre-existing working-tree edit in
 `paper/supporting_information/table_s7_pairwise_overlap.csv` was preserved.
 

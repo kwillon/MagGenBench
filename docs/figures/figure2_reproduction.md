@@ -80,7 +80,7 @@ prints missing paths and exits with status 2. Windows PowerShell:
 ```powershell
 $env:PYTHONPATH = 'src'
 uv --cache-dir .uv-cache run --no-project --python 3.11 --with pandas --with matplotlib --with pytest --with pyyaml python scripts/illustrations/plot_manuscript_figure2_v2.py --crystalformer-finetuned tables/03_features/phase5b_crystalformer_finetuned_with_classes.csv --crystallm-finetuned tables/03_features/phase5b_crystallm_finetuned_with_classes.csv --check-expected
-uv --cache-dir .uv-cache run --no-project --python 3.11 --with pandas --with matplotlib --with pytest --with pyyaml python -m pytest tests/test_manuscript_figure2_v2.py tests/test_validation_figures_v2.py tests/test_paper_pipeline_v3.py tests/test_manuscript_figure3_v2.py -q
+uv --cache-dir .uv-cache run --no-project --python 3.11 --with pandas --with matplotlib --with pytest --with pyyaml python -m pytest tests/publication/test_manuscript_figure2_v2.py tests/publication/test_validation_figures_v2.py tests/publication/test_paper_pipeline_v3.py tests/publication/test_manuscript_figure3_v2.py -q
 ```
 
 Full server reproduction using the confirmed native QC inputs:

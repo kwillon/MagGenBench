@@ -14,7 +14,7 @@ publication source CSV, rather than reinstating the incompatible old code.
 $env:PYTHONPATH = "$PWD/src"
 .venv/Scripts/python.exe -X utf8 scripts/illustrations/plot_paper_figures_3_5.py --publish
 .venv/Scripts/python.exe -X utf8 scripts/analysis/audit_paper_figures_3_5.py
-filter/.venv/Scripts/python.exe -X utf8 -m pytest tests/test_manuscript_figure3_v2.py tests/test_manuscript_figure5_v2.py tests/test_validation_figures_v2.py tests/test_analysis_v2_plotting.py -q --basetemp=reproduced/figures35_tests
+filter/.venv/Scripts/python.exe -X utf8 -m pytest tests/publication/test_manuscript_figure3_v2.py tests/publication/test_manuscript_figure5_v2.py tests/publication/test_validation_figures_v2.py tests/publication/test_analysis_v2_plotting.py -q --basetemp=reproduced/figures35_tests
 ```
 
 The wrapper passes the existing local harmonized CrystalFormer FT and

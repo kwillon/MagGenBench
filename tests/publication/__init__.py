@@ -1,0 +1,1 @@
+"""MagGenBench test publication."""

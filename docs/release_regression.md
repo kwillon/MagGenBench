@@ -15,7 +15,7 @@ The separate `filter/.venv` already provides Python 3.12.13 and `cifmagfilter` 1
 
 ## Remaining author action
 
-`tests/test_publication_artifacts.py::test_all_publication_pdf_checksums` fails for `paper/figures/fig01_pipeline.pdf`. An independent check hashed all 17 PDFs listed in the manifest and confirmed that the other 16 match. Figure 1's current digest is `6749b08ec700f9764070e6f1fa83aa62a6e2f6bc4a65d752258fa19d5e927691`. The manifest records `1aced36188b3e5e36f319eae3e063794aac894e9ac342b2dd6ce68f587bba409`. The author should reconcile the approved Illustrator export and its manifest entry after updating the figure. The release test should then be rerun. [Publication manifest](../paper/figures/SHA256SUMS.txt)
+`tests/publication/test_publication_artifacts.py::test_all_publication_pdf_checksums` fails for `paper/figures/fig01_pipeline.pdf`. An independent check hashed all 17 PDFs listed in the manifest and confirmed that the other 16 match. Figure 1's current digest is `6749b08ec700f9764070e6f1fa83aa62a6e2f6bc4a65d752258fa19d5e927691`. The manifest records `1aced36188b3e5e36f319eae3e063794aac894e9ac342b2dd6ce68f587bba409`. The author should reconcile the approved Illustrator export and its manifest entry after updating the figure. The release test should then be rerun. [Publication manifest](../paper/figures/SHA256SUMS.txt)
 
 ## Reproduce
 

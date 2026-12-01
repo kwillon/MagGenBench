@@ -53,7 +53,7 @@ The local MP geometry comparison found matches for 48 of the 87 strict candidate
 ```powershell
 .venv/Scripts/python.exe scripts/analysis/build_candidate_publication.py
 .venv/Scripts/python.exe scripts/analysis/build_candidate_publication_figures.py
-.venv/Scripts/python.exe -m pytest tests/test_candidate_publication.py tests/test_publication_screening.py tests/test_physical_magnetization.py tests/test_publication_typography.py tests/test_manuscript_figure5_v2.py -q -p no:cacheprovider --junitxml=reproduced/physical_evaluation/publication_release/candidate_characterization/targeted.xml
+.venv/Scripts/python.exe -m pytest tests/publication/test_candidate_publication.py tests/publication/test_publication_screening.py tests/unit/test_physical_magnetization.py tests/publication/test_publication_typography.py tests/publication/test_manuscript_figure5_v2.py -q -p no:cacheprovider --junitxml=reproduced/physical_evaluation/publication_release/candidate_characterization/targeted.xml
 .venv/Scripts/python.exe scripts/analysis/verify_candidate_publication.py
 ```
 

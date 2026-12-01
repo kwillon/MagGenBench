@@ -7,7 +7,7 @@ The run used pymatgen 2026.10.24. The commands work on Windows PowerShell with
 the project's local virtual environment.
 
 ```powershell
-.venv/Scripts/python.exe -m pytest tests/test_physical_magnetization.py -q -p no:cacheprovider
+.venv/Scripts/python.exe -m pytest tests/unit/test_physical_magnetization.py -q -p no:cacheprovider
 .venv/Scripts/python.exe -m mvpipeline.magnetism.physical_batch
 .venv/Scripts/python.exe scripts/analysis/audit_physical_evaluation_inputs.py
 ```
