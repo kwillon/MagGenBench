@@ -43,4 +43,4 @@ boxplot populations before and after, checks the zero median and its drawing
 order, exports PNG/PDF/SVG, renders the PDF, and checks text bounds and the
 16:9 page size. It updates only the Figure 3 PDF and its checksum entry.
 Figure 1 and Figure 4 PDF hashes must match the initial audit. Detailed reports
-and the preview are under `reproduced/figure3_panel_c/`.
+and the preview are under `reproduced/magnetic_descriptors/figure3_panel_c/`.

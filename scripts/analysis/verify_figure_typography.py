@@ -20,10 +20,10 @@ from mvpipeline.analysis.typography import publication_figure_name
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--candidate-dir',type=Path,default=ROOT/'reproduced/figure_typography/final_check')
+    parser.add_argument('--candidate-dir',type=Path,default=ROOT/'reproduced/validation/figure_typography/final_check')
     parser.add_argument('--promote',action='store_true')
     parser.add_argument('--previous-candidate-dir',type=Path,help='Permit replacing only the exact previously verified typography revision')
-    parser.add_argument('--before-inventory',type=Path,default=ROOT/'reproduced/figure_typography/before/font_inventory.json')
+    parser.add_argument('--before-inventory',type=Path,default=ROOT/'reproduced/validation/figure_typography/before/font_inventory.json')
     args=parser.parse_args()
     before=json.loads(args.before_inventory.read_text())
     audits=json.loads((args.candidate_dir/'audit.json').read_text())

@@ -35,7 +35,7 @@ Store signed distances and use `max(0, signed distance)` for the nonnegative scr
 
 ## Release gates
 
-- Figure 1 remains author-owned. Verify the final SHA-256 after the Illustrator export. The MagGenBench regression has 487 passes and one historical Figure 1 checksum failure. [Regression XML](../reproduced/publication_promotion/regression_maggenbench.xml)
+- Figure 1 remains author-owned. Verify the final SHA-256 after the Illustrator export. The MagGenBench regression has 487 passes and one historical Figure 1 checksum failure. [Regression XML](../reproduced/validation/publication_promotion/regression_maggenbench.xml)
 - Canonical Figure 4 uses one archived protocol across all ten cohorts. The CrystalFormer FT statistic changes from 1,841/2,000 to 1,840/1,999 magnetic-like after excluding Co₁₂. Panel D keeps its archived DFT summaries. The historical Q75/Q95 discrepancy remains unresolved. [Figure 4 reconciliation](figures/figure4_release_reconciliation.md)
 - Confirm final manuscript citation order for Supplementary S5–S12. The visual proof uses a full width of 178 mm at 300 dpi. Apply the manuscript update map by hand. [Figure 5 size proof](../reproduced/physical_evaluation/publication_release/generator_benchmark/layout_final/preview_178mm/figure5.png) · [Manuscript map](release_manuscript_map.md) · [Figure 1 handoff](release_figure1_author_edits.md)
 

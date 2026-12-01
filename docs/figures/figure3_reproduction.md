@@ -68,7 +68,7 @@ and an existing recorded CIF path for every selected row. It resolves
 cif_path_original relative to the checkout before falling back to cif_path;
 the recorded source paths are not inferred from IDs.
 
-Generated files under `reproduced/figure3_ft_descriptors/`:
+Generated files under `reproduced/magnetic_descriptors/figure3_ft_descriptors/`:
 
 - `manifests/{cohort}.csv`: selected existing enrichment, resolved CIF path,
   and qc_structure_id.
@@ -182,8 +182,8 @@ PY=/mnt/tank/scratch/kkapranova/envs/maggenbench-magnetism/bin/python
   --input tables/10_analysis_v2_magnetic/analysis_v2_magnetic.csv \
   --qc-input crystalformer_finetuned=outputs/crystalformer_finetuned/all_structures.csv \
   --qc-input crystallm_finetuned=outputs/crystallm_finetuned/all_structures.csv \
-  --descriptor-input crystalformer_finetuned=reproduced/figure3_ft_descriptors/crystalformer_finetuned_descriptor_v2_magnetic.csv \
-  --descriptor-input crystallm_finetuned=reproduced/figure3_ft_descriptors/crystallm_finetuned_descriptor_v2_magnetic.csv \
+  --descriptor-input crystalformer_finetuned=reproduced/magnetic_descriptors/figure3_ft_descriptors/crystalformer_finetuned_descriptor_v2_magnetic.csv \
+  --descriptor-input crystallm_finetuned=reproduced/magnetic_descriptors/figure3_ft_descriptors/crystallm_finetuned_descriptor_v2_magnetic.csv \
   --require-complete-descriptors
 ```
 
@@ -200,7 +200,7 @@ Native-file validation itself must still run on the server; those files
 were not fabricated locally.
 
 Exports: PNG (450 dpi), PDF and SVG under
-`reproduced/analysis_v2_magnetic/figures/`, basename
+`reproduced/magnetic_descriptors/analysis_v2_magnetic/figures/`, basename
 `manuscript_figure3_magnetic_domain_v2_preview`, and
 `figure3_availability_audit.csv`. --audit-only performs the identity and
 availability audit without plotting. The selected manuscript PDF is

@@ -14,7 +14,7 @@ The publication builder dispatches to it; the historical
 its older DFT join is not used. Reproduce Figure 4 alone with:
 
 ```powershell
-.venv/Scripts/python.exe scripts/analysis/build_figure4_supp_publication.py --figure4-only --output reproduced/figure4_panel_titles/build
+.venv/Scripts/python.exe scripts/analysis/build_figure4_supp_publication.py --figure4-only --output reproduced/reference_evaluation/figure4_panel_titles/build
 ```
 
 The output bundle contains `fig04_magnetic_reference_dft.{png,pdf,svg}`, a PDF
@@ -33,14 +33,14 @@ C -0.6-9.6 and 0-1.03, D 0-1.035). Scientific values come from the frozen
 `figure_statistics.csv`, with the selected-artwork values from
 `selected_artwork_statistics_readback.csv` applied before plotting. The latter
 is an unchanged copy of the existing audited
-`reproduced/figure4/publication_audit/original_pdf_vs_reproduced.csv` and preserves
+`reproduced/reference_evaluation/figure4/publication_audit/original_pdf_vs_reproduced.csv` and preserves
 the documented original bootstrap bounds and CrystalFormer FT quantiles.
 Each build independently checks A/C fractions, all five B quantiles, and both
 endpoints of A/D confidence intervals against the supplied source vectors
 (absolute tolerance at most 0.000005, accounting for PDF coordinate precision).
 
 Panel D reads `tables/figure_sources/figure4/Figure4D_summary.csv`, copied
-unchanged from the previously checked `reproduced/figure4_supp_update/build/`
+unchanged from the previously checked `reproduced/reference_evaluation/figure4_supp_update/build/`
 summary. The title-only build never reads raw moments, recalculates a DFT
 criterion, or recomputes Wilson intervals. All plotted elements and text are
 native vector artists; PDF fonts are checked for embedded Ebrima Regular,
@@ -78,7 +78,7 @@ All earlier legacy PDFs remain intact.
 
 The three auxiliary CSVs expected by the coauthor script were not supplied.
 `figure_statistics.csv` was recovered from the frozen historical
-`reproduced/figure4/publication_audit/figure_statistics.csv` and is retained under
+`reproduced/reference_evaluation/figure4/publication_audit/figure_statistics.csv` and is retained under
 `tables/figure_sources/figure4/` for the coauthor input bundle. The selected
 Figure 4 was initially taken directly from the supplied updated PDF. The current
 native renderer above preserves that artwork's audited values rather than
@@ -113,7 +113,7 @@ the historical DFT cohort was selected using the previous reference model.
 From the repository root, with project PDF/plot dependencies installed:
 
 ```powershell
-.venv/Scripts/python.exe scripts/analysis/build_figure4_supp_publication.py --output reproduced/figure4_supp_update/recheck --verify-reference-counts
+.venv/Scripts/python.exe scripts/analysis/build_figure4_supp_publication.py --output reproduced/reference_evaluation/figure4_supp_update/recheck --verify-reference-counts
 ```
 
 Use a fresh output directory. This creates candidates, PNG previews, the DFT
@@ -144,7 +144,7 @@ selected PDFs, verifies fonts/labels/bounds, compares S2 scientific PDF layers a
 exact non-whitespace character multisets with its source artwork, verifies the
 archives against the pinned pre-update Git version, checks unrelated figures/SI, and
 updates the PDF checksums. Its report and final previews are under
-`reproduced/figure4_supp_update/final/`. The existing
+`reproduced/reference_evaluation/figure4_supp_update/final/`. The existing
 `tests/test_publication_typography.py` suite passed all six tests.
 `git diff --check` passed. The pre-existing working-tree edit in
 `paper/supporting_information/table_s7_pairwise_overlap.csv` was preserved.

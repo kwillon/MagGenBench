@@ -1,7 +1,7 @@
 """Audit frozen Figure 5A results and format the four SI insertion files.
 
 Run from the repository root. Never calls property inference or overwrites
-reproduced/figure5_overlap; all checks precede publication-file writes.
+reproduced/supplementary/figure5_overlap; all checks precede publication-file writes.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from mvpipeline.analysis.artifact_paths import resolve_artifact_path
 
 INPUT = Path("tables/figure_sources/figure5_overlap")
 OUTPUT = Path("paper/supporting_information")
-AUDIT_OUTPUT = Path("reproduced/figure5_overlap")
+AUDIT_OUTPUT = Path("reproduced/supplementary/figure5_overlap")
 TITLE = ("Table S7. Pairwise distribution overlap and sliced Wasserstein-1 distances "
          "between generator families in the predicted energy–magnetism space.")
 HEADERS = ("Generator family pair", "OVL (15 × 15 grid)",

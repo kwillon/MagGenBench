@@ -10,14 +10,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--output-dir', type=Path, default=ROOT/'reproduced/figure8/scenario_sensitivity/recheck')
-parser.add_argument('--publication-dir', type=Path, default=ROOT/'reproduced/figure8/scenario_sensitivity/recheck/publication')
+parser.add_argument('--output-dir', type=Path, default=ROOT/'reproduced/multiobjective/figure8/scenario_sensitivity/recheck')
+parser.add_argument('--publication-dir', type=Path, default=ROOT/'reproduced/multiobjective/figure8/scenario_sensitivity/recheck/publication')
 args = parser.parse_args()
 OUT, PUBLICATION = args.output_dir, args.publication_dir
 OUT.mkdir(parents=True, exist_ok=True)
 PUBLICATION.mkdir(parents=True, exist_ok=True)
 BASE = ROOT/'tables/figure_sources/figure8'
-AUDITS = ROOT/'reproduced/figure8'
+AUDITS = ROOT/'reproduced/multiobjective/figure8'
 source_hashes = {}
 
 

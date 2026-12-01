@@ -94,7 +94,7 @@ PYTHONPATH=src /mnt/tank/scratch/kkapranova/envs/maggenbench-magnetism/bin/pytho
 ```
 
 Outputs are PNG (450 dpi), PDF and SVG in
-`reproduced/analysis_v2_magnetic/figures/`, with basename
+`reproduced/magnetic_descriptors/analysis_v2_magnetic/figures/`, with basename
 `manuscript_figure2_structural_overview_v2_preview`. The same directory
 contains `figure2_structural_qc_audit.csv` (counts, denominators, source
 paths and verification results) and `figure2_primary_rejection_percent.csv`.

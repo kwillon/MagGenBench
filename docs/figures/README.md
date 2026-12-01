@@ -27,11 +27,11 @@ Frozen numerical inputs retain their historical `figure8` identifiers.
 Canonical inputs: `tables/figure_sources/figure8/`; publication generator:
 `scripts/analysis/build_paper_multiobjective_figure.py`. Default PDF:
 `paper/figures/fig07_multiobjective.pdf`; default PNG:
-`reproduced/figure7/previews/fig07_multiobjective.png`.
+`reproduced/multiobjective/figure7/previews/fig07_multiobjective.png`.
 Existing outputs are protected. For a safe reproduction:
 
 ```powershell
-.venv/Scripts/python.exe scripts/analysis/build_paper_multiobjective_figure.py --output-dir reproduced/figure7/recheck --audit-dir reproduced/figure7/recheck/audit
+.venv/Scripts/python.exe scripts/analysis/build_paper_multiobjective_figure.py --output-dir reproduced/multiobjective/figure7/recheck --audit-dir reproduced/multiobjective/figure7/recheck/audit
 ```
 
 Saved 20000-weight S1 distributions are reused (seed 1984). D sums C's first
@@ -46,8 +46,8 @@ arrays are tracked at `tables/figure_sources/figure5_overlap/`. Validate into a
 new directory without replacing selected SI:
 
 ```powershell
-.venv/Scripts/python.exe scripts/analysis/prepare_figure5_overlap_si.py --output-dir reproduced/figure5_overlap/recheck/publication --audit-dir reproduced/figure5_overlap/recheck/audit
-.venv/Scripts/python.exe scripts/analysis/audit_figure8_sensitivity.py --output-dir reproduced/figure8/sensitivity_recheck --publication-dir reproduced/figure8/sensitivity_recheck/publication
+.venv/Scripts/python.exe scripts/analysis/prepare_figure5_overlap_si.py --output-dir reproduced/supplementary/figure5_overlap/recheck/publication --audit-dir reproduced/supplementary/figure5_overlap/recheck/audit
+.venv/Scripts/python.exe scripts/analysis/audit_figure8_sensitivity.py --output-dir reproduced/multiobjective/figure8/sensitivity_recheck --publication-dir reproduced/multiobjective/figure8/sensitivity_recheck/publication
 ```
 
 Historical audit JSONs retain original paths/hashes. Resolve moved inputs through
@@ -74,7 +74,7 @@ The shared font hierarchy includes a modest 0.5 pt increase over the initial
 Ebrima revision:
 
 ```powershell
-.venv/Scripts/python.exe scripts/illustrations/restyle_publication_typography.py --source-from-git --output-dir reproduced/figure_typography/recheck
+.venv/Scripts/python.exe scripts/illustrations/restyle_publication_typography.py --source-from-git --output-dir reproduced/validation/figure_typography/recheck
 ```
 
 Figure 1 is excluded by explicit guards. See `reproduced/figure_typography_audit.md`

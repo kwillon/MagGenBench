@@ -328,9 +328,9 @@ Cr уже нет. Это напрямую проверяет роль перио
 Из корня репозитория в указанном общем окружении:
 
 ```powershell
-.venv/Scripts/python.exe reproduced/figure3_physical_audit/run_audit.py --workers 4
-.venv/Scripts/python.exe reproduced/figure3_physical_audit/parser_sensitivity.py
-.venv/Scripts/python.exe reproduced/figure3_physical_audit/analyze_results.py
+.venv/Scripts/python.exe reproduced/magnetic_descriptors/figure3_physical_audit/run_audit.py --workers 4
+.venv/Scripts/python.exe reproduced/magnetic_descriptors/figure3_physical_audit/parser_sensitivity.py
+.venv/Scripts/python.exe reproduced/magnetic_descriptors/figure3_physical_audit/analyze_results.py
 ```
 
 CHGNet, DXMag, DFT, релаксация и повторный screening не запускались.
@@ -341,7 +341,7 @@ CSV и QC-источников совпадают до/после. Сущест�
 побайтно, включая ранее выполненные правки.
 
 Диагностика находится в
-[`reproduced/figure3_physical_audit/`](../../reproduced/figure3_physical_audit/):
+[`reproduced/magnetic_descriptors/figure3_physical_audit/`](../../reproduced/magnetic_descriptors/figure3_physical_audit/):
 
 - `structure_comparison.csv`: все 3163 ID, CIF-хеши, идентичность, статусы,
   состав, сохранённые/пересчитанные 12 полей, флаги сравнения и предупреждения;

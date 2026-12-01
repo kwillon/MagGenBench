@@ -13,19 +13,19 @@ OLD_PDF = ROOT / "paper" / "figures" / "fig06_diversity_adaptation.pdf"
 PREVIEW_PDF = (
     ROOT
     / "reproduced"
-    / "figure6"
+    / "diversity/figure6"
     / "fig06_diversity_adaptation_palette_preview.pdf"
 )
 OUTPUT_PDF = (
     ROOT
     / "reproduced"
-    / "figure6"
+    / "diversity/figure6"
     / "fig06_diversity_adaptation_composed.pdf"
 )
 PREVIEW_PNG = (
     ROOT
     / "reproduced"
-    / "figure6"
+    / "diversity/figure6"
     / "fig06_diversity_adaptation_updated_preview.png"
 )
 BOUNDARY_Y = 626.0

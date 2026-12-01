@@ -9,7 +9,7 @@ not be overwritten by publication-figure work.
 Exploratory and reproducible Analysis v2 figure outputs are generated
 under:
 
-reproduced/analysis_v2_magnetic/
+reproduced/magnetic_descriptors/analysis_v2_magnetic/
 
 Only manuscript-selected final figures belong under:
 

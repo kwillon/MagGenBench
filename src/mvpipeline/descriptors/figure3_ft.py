@@ -13,7 +13,7 @@ FT_QC_INPUTS = {
     key: Path(f"outputs/{key}/all_structures.csv")
     for key in ("crystalformer_finetuned", "crystallm_finetuned")
 }
-FT_OUTPUT_DIR = Path("reproduced/figure3_ft_descriptors")
+FT_OUTPUT_DIR = Path("reproduced/magnetic_descriptors/figure3_ft_descriptors")
 EXPECTED_RETAINED = {"crystalformer_finetuned": 1380, "crystallm_finetuned": 217}
 
 

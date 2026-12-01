@@ -14,7 +14,7 @@
 | `reproduced/physical_evaluation/publication_release/` | Corrected release population, figure source tables, candidate enrichment and benchmark results |
 | `reproduced/physical_evaluation/publication_release/generator_benchmark/layout_final/` | Approved source for the promoted PDFs, plus 450 dpi PNGs, 178 mm proofs and release audit |
 | `reproduced/physical_evaluation/publication_{redesign,polish,integration_review,typography}/` and `generator_benchmark/typography_final/` | Earlier layouts, documented comparison inputs and visual checks |
-| `reproduced/publication_promotion/` and `reproduced/repository_cleanup/` | Local audit inventories, test XML and cleanup evidence |
+| `reproduced/validation/publication_promotion/` and `reproduced/validation/repository_cleanup/` | Local audit inventories, test XML and cleanup evidence |
 
 Use the [publication reproduction map](publication_reproduction_map.md) to
 trace the current figures. Git captures the code, documentation and promoted

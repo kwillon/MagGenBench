@@ -20,12 +20,12 @@ filter/.venv/Scripts/python.exe -X utf8 -m pytest tests/test_manuscript_figure3_
 The wrapper passes the existing local harmonized CrystalFormer FT and
 CrystaLLM FT QC paths to Figure 3 and requires complete descriptor coverage.
 It reads the previously computed FT descriptor tables from
-`reproduced/figure3_ft_descriptors/`. No descriptors, CHGNet, DXMag, screening,
+`reproduced/magnetic_descriptors/figure3_ft_descriptors/`. No descriptors, CHGNet, DXMag, screening,
 DFT, predictions or datasets are recalculated. Without `--publish`, only the
 established reproduction directory is written.
 
 PNG (450 dpi), PDF and SVG are exported to
-`reproduced/analysis_v2_magnetic/figures/`, keeping the existing
+`reproduced/magnetic_descriptors/analysis_v2_magnetic/figures/`, keeping the existing
 `manuscript_figure3_magnetic_domain_v2_preview` and
 `manuscript_figure5_energy_magnetism_v2_preview` basenames. Only the two selected
 PDFs are copied into `paper/figures/`.
@@ -84,7 +84,7 @@ start/end points, the restored panel arrangement, palette, legend and common
 view limits. Layout tests check labels remain on the canvas and cohort ticks
 do not overlap. The shared exporter's existing tests remain in the check set.
 PDF rasterizations, detailed numerical CSVs and box statistics are under
-`reproduced/figures35_audit/`. The PDFs are rendered and visually inspected
+`reproduced/validation/figures35_audit/`. The PDFs are rendered and visually inspected
 for readable fonts, visible hatches, panel labels and legends. Captions are
 in `paper/figures/figure_captions.md` (Figure 3) and `paper/figures/figure_captions.md` (Figure 5); manuscript sources remain
 outside this checkout.

@@ -16,7 +16,7 @@ DESCRIPTOR_V2_MAGNETIC_PATH = Path(
     "tables/09_descriptor_v2_magnetic/descriptor_v2_magnetic.csv"
 )
 DEFAULT_ANALYSIS_V2_MAGNETIC_OUTPUT_PATH = Path(
-    "reproduced/analysis_v2_magnetic/analysis_v2_magnetic.csv"
+    "reproduced/magnetic_descriptors/analysis_v2_magnetic/analysis_v2_magnetic.csv"
 )
 
 EXPECTED_STANDARDIZED_ROWS = 10684

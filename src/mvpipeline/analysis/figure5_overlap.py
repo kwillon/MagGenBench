@@ -25,7 +25,7 @@ COHORTS = (
 EXPECTED = (1657, 1376, 1864, 1299, 1080, 1380, 97, 217, 1764, 1543)
 RESOLUTIONS = (10, 15, 20)
 PAIRS = tuple(itertools.combinations(range(5), 2))
-OUTPUT = Path("reproduced/figure5_overlap")
+OUTPUT = Path("reproduced/supplementary/figure5_overlap")
 
 
 def load_population(source=FIGURE_SOURCE):

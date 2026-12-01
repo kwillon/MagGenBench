@@ -1,6 +1,6 @@
 """Reproduce the supplied Figure 4 and selected S2-S4; never promote implicitly.
 
-Run from the repository root. Outputs default to reproduced/figure4_supp_update/build.
+Run from the repository root. Outputs default to reproduced/reference_evaluation/figure4_supp_update/build.
 The external coauthor script is kept byte-for-byte intact.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ def source_sizes(name, text, old):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT/'reproduced/figure4_supp_update/build')
+    parser.add_argument('--output', type=Path, default=ROOT/'reproduced/reference_evaluation/figure4_supp_update/build')
     parser.add_argument('--figure4-only', action='store_true',
                         help='Render current Figure 4 natively with panel letters; leave supplementary figures alone')
     parser.add_argument('--verify-reference-counts', action='store_true',

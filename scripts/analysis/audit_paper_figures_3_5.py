@@ -5,7 +5,7 @@ import sys
 import types
 from pathlib import Path
 
-OUTPUT_DIR = Path('reproduced/figures35_audit')
+OUTPUT_DIR = Path('reproduced/validation/figures35_audit')
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, 'src')
 import numpy as np
@@ -66,7 +66,7 @@ publication4 = Path('paper/figures/fig04_magnetic_reference_dft.pdf').read_bytes
 if old_figure4 == publication4:
     print('PASS: Figure 4 is byte-identical to baseline.')
 else:
-    vector_audit = json.loads(Path('reproduced/figure4/publication_audit/original_vector_design_audit.json').read_text())
+    vector_audit = json.loads(Path('reproduced/reference_evaluation/figure4/publication_audit/original_vector_design_audit.json').read_text())
     assert vector_audit['source_sha256'] == hashlib.sha256(old_figure4).hexdigest()
     assert vector_audit['output_sha256'] == hashlib.sha256(publication4).hexdigest()
     assert vector_audit['original_geometry_stream_verified_inside_output']
@@ -78,7 +78,7 @@ for name in ('fig03_magnetic_domain', 'fig05_energy_magnetism'):
     if name == 'fig03_magnetic_domain':
         np.testing.assert_allclose([page.rect.width, page.rect.height], [1152, 648], atol=0.01)
         from PIL import Image
-        with Image.open('reproduced/analysis_v2_magnetic/figures/manuscript_figure3_magnetic_domain_v2_preview.png') as png:
+        with Image.open('reproduced/magnetic_descriptors/analysis_v2_magnetic/figures/manuscript_figure3_magnetic_domain_v2_preview.png') as png:
             assert png.size == (7200, 4050)
         print('PASS: Figure 3 PDF is exactly 16:9 (1152 x 648 pt), no tight crop.')
     else:

@@ -257,7 +257,7 @@ def combined_figure(output,dpi=180,*,preview_statistics=None,publication_layout=
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output',type=Path,default=ROOT/'reproduced/figure4_panel_titles')
+    parser.add_argument('--output',type=Path,default=ROOT/'reproduced/reference_evaluation/figure4_panel_titles')
     parser.add_argument('--dpi',type=int,default=180)
     args=parser.parse_args()
     combined_figure(args.output,args.dpi)

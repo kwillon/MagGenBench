@@ -72,7 +72,7 @@ def main():
     selected=['fig04_magnetic_reference_dft.pdf','supp01_descriptor_space_ten_sets.pdf',
               'supp02_descriptor_space.pdf','supp03_reference_space_validation.pdf',
               'supp04_magnetic_branch_agreement.pdf']
-    out=ROOT/'reproduced/figure4_supp_update/final'
+    out=ROOT/'reproduced/reference_evaluation/figure4_supp_update/final'
     out.mkdir(parents=True,exist_ok=True)
     report={}
     for name in selected:

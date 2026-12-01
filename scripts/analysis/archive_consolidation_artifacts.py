@@ -15,8 +15,8 @@ from mvpipeline.enrichment.standardized import sha256_file
 
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "reproduced/architectural_consolidation"
-PREVIOUS = ROOT / "reproduced/repository_cleanup"
+OUT = ROOT / "reproduced/validation/architectural_consolidation"
+PREVIOUS = ROOT / "reproduced/validation/repository_cleanup"
 TEMP_ROOTS = {
     "figure2_final_commit_test_tmp", "figure2_refinement_final_test_tmp",
     "figure2_refinement_test_tmp", "figure2_test_tmp", "figure2_test_tmp_final",

@@ -41,7 +41,7 @@ if sum((args.chemistry_only, args.compare_criteria, args.compare_scenarios,
 
 ROOT = Path("tables/figure_sources")
 MASTER = Path("tables/10_analysis_v2_magnetic/analysis_v2_magnetic.csv")
-OUTPUT = Path("reproduced/figure8")
+OUTPUT = Path("reproduced/multiobjective/figure8")
 SAVED = Path("tables/figure_sources/figure8")
 OUTPUT.mkdir(parents=True, exist_ok=True)
 

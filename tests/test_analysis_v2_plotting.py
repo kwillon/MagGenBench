@@ -46,13 +46,13 @@ def test_analysis_v2_publication_palette_and_order_are_explicit():
 
 def test_analysis_v2_export_paths_use_generated_reproduced_area(tmp_path):
     assert plotting_v2.ANALYSIS_V2_OUTPUT_DIR == Path(
-        "reproduced/analysis_v2_magnetic"
+        "reproduced/magnetic_descriptors/analysis_v2_magnetic"
     )
     assert plotting_v2.ANALYSIS_V2_AUDIT_OUTPUT_DIR == Path(
-        "reproduced/analysis_v2_magnetic/audit"
+        "reproduced/magnetic_descriptors/analysis_v2_magnetic/audit"
     )
     assert plotting_v2.ANALYSIS_V2_FIGURE_OUTPUT_DIR == Path(
-        "reproduced/analysis_v2_magnetic/figures"
+        "reproduced/magnetic_descriptors/analysis_v2_magnetic/figures"
     )
 
     paths = plotting_v2.analysis_v2_export_paths(tmp_path, "preview")

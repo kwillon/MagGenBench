@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output-dir',type=Path,default=ROOT/'reproduced/figure_typography/before')
+    parser.add_argument('--output-dir',type=Path,default=ROOT/'reproduced/validation/figure_typography/before')
     args=parser.parse_args();args.output_dir.mkdir(parents=True,exist_ok=True)
     report={}
     for path in sorted((ROOT/'paper/figures').glob('*.pdf')):

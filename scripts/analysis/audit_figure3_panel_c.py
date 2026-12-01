@@ -27,7 +27,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build', action='store_true')
     args = parser.parse_args()
-    out = ROOT / 'reproduced/figure3_panel_c'
+    out = ROOT / 'reproduced/magnetic_descriptors/figure3_panel_c'
     out.mkdir(parents=True, exist_ok=True)
     protected = [ROOT / 'paper/figures' / name for name in
                  ('fig01_pipeline.pdf', 'fig04_magnetic_reference_dft.pdf')]

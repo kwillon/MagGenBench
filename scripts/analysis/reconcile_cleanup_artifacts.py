@@ -14,8 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "reproduced/physical_evaluation/"
 RELEASE = BASE + "publication_release/"
-AUDIT = ROOT / "reproduced/publication_promotion"
-OUT = ROOT / "reproduced/repository_cleanup"
+AUDIT = ROOT / "reproduced/validation/publication_promotion"
+OUT = ROOT / "reproduced/validation/repository_cleanup"
 MANIFEST = OUT / "protected_artifacts_manifest.csv"
 SCOPE = (
     "publication_redesign", "publication_polish", "publication_integration_review",

@@ -13,13 +13,13 @@ from mvpipeline.analysis.figure6_layout import polish_figure6_bar_layout
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source-dir',type=Path,default=ROOT/'reproduced/figure_typography/before')
-    parser.add_argument('--output-dir',type=Path,default=ROOT/'reproduced/figure_typography/after')
+    parser.add_argument('--source-dir',type=Path,default=ROOT/'reproduced/validation/figure_typography/before')
+    parser.add_argument('--output-dir',type=Path,default=ROOT/'reproduced/validation/figure_typography/after')
     parser.add_argument('--source-from-git',action='store_true',help='Read the audited pre-typography canonical PDFs from the pinned Git revision')
     parser.add_argument('--baseline-commit',default='51241b340b3ae95751d193b5c4bead0f71532746')
     args=parser.parse_args();results=[]
     if args.source_from_git:
-        args.source_dir=ROOT/'reproduced/figure_typography/source_from_git'
+        args.source_dir=ROOT/'reproduced/validation/figure_typography/source_from_git'
         args.source_dir.mkdir(parents=True,exist_ok=True)
         for canonical in sorted((ROOT/'paper/figures').glob('*.pdf')):
             if canonical.name.startswith('fig01'):continue

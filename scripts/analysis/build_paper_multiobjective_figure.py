@@ -63,14 +63,14 @@ def contrast_text(rgba):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=REPO / "paper/figures")
-    parser.add_argument("--audit-dir", type=Path, default=REPO / "reproduced/figure7/canonical")
-    parser.add_argument("--preview-dir", type=Path, help="PNG destination; defaults to reproduced/figure7/previews for publication exports")
+    parser.add_argument("--audit-dir", type=Path, default=REPO / "reproduced/multiobjective/figure7/canonical")
+    parser.add_argument("--preview-dir", type=Path, help="PNG destination; defaults to reproduced/multiobjective/figure7/previews for publication exports")
     parser.add_argument("--source-dir", type=Path, help="Use validated release tables for a separate preview")
     parser.add_argument("--publication-layout", action="store_true")
     args = parser.parse_args(argv)
     if args.source_dir and args.output_dir.resolve().is_relative_to((REPO / "paper").resolve()):
         parser.error("Release tables may only produce a separate preview")
-    preview_dir = args.preview_dir or (REPO / "reproduced/figure7/previews" if args.output_dir.resolve() == (REPO / "paper/figures").resolve() else args.output_dir)
+    preview_dir = args.preview_dir or (REPO / "reproduced/multiobjective/figure7/previews" if args.output_dir.resolve() == (REPO / "paper/figures").resolve() else args.output_dir)
     paths = [args.output_dir / "fig07_multiobjective.pdf", preview_dir / "fig07_multiobjective.png"]
     audit_names = ["panel_A_metrics_pct.csv", "panel_B_S1_scatter.csv",
                    "panel_C_S1_rank_distribution_pct.csv", "panel_D_S1_top5_pct.csv",
@@ -82,8 +82,8 @@ def main(argv=None):
                     for n in ("metrics", "rankings", "pareto")]
     protected = [*sorted((REPO / "paper/figures").glob("*.pdf")),
                  *sorted((REPO / "paper/figures").glob("*.png")),
-                 REPO / "reproduced/figure8/figure08_scenarios_v2.pdf",
-                 REPO / "reproduced/figure8/figure08_scenarios_v2.png"]
+                 REPO / "reproduced/multiobjective/figure8/figure08_scenarios_v2.pdf",
+                 REPO / "reproduced/multiobjective/figure8/figure08_scenarios_v2.png"]
     source_paths += [p for p in protected if p.exists()]
     digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
     before = {str(p.relative_to(REPO)): digest(p) for p in source_paths}
@@ -157,7 +157,7 @@ def main(argv=None):
     panel_b = panel_a[METRICS[:3]].copy()
     panel_b["S1_pareto_efficient"] = s1_pareto
     panel_b["marker_area_pt2"] = 55 + 2*panel_b[METRICS[2]]
-    previous_audit = REPO / "reproduced/figure8/hybrid"
+    previous_audit = REPO / "reproduced/multiobjective/figure8/hybrid"
     for filename, frame in (("panel_A_metrics_pct.csv", panel_a),
                             ("panel_C_S1_rank_distribution_pct.csv", panel_c)):
         previous_path = previous_audit / filename

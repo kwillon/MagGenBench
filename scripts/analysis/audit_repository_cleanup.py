@@ -12,7 +12,7 @@ import subprocess
 
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "reproduced/publication_promotion"
+OUT = ROOT / "reproduced/validation/publication_promotion"
 TABLE = OUT / "repository_cleanup_inventory.csv"
 REPORT = OUT / "repository_cleanup_plan.md"
 CHUNK = 65536

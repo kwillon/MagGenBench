@@ -5,7 +5,7 @@ from decimal import Decimal as D
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-ROOT = REPO/'reproduced/figure8/scenario_sensitivity'
+ROOT = REPO/'reproduced/multiobjective/figure8/scenario_sensitivity'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--output-dir',type=Path,default=ROOT/'recheck')
 ROOT = parser.parse_args().output_dir
