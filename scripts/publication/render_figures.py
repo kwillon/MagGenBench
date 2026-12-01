@@ -15,6 +15,8 @@ import pandas as pd
 from PIL import Image, ImageDraw, ImageOps
 import pymupdf as fitz
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
+
 from build_generator_publication_typography import FINAL, SOURCES
 from build_publication_typography_previews import FIGURES, PAPER, RELEASE
 from plot_figure4_publication import combined_figure
@@ -331,15 +333,17 @@ def main():
     global OUT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUT)
-    parser.add_argument("--figures", nargs="*", choices=CORRECTED,
-                        help="Re-export only these figures and verify the whole existing layout package")
+    parser.add_argument("--figures", nargs="+", choices=CORRECTED,
+                        help="Render and verify only these figures in the output directory")
     args = parser.parse_args()
     if args.output.resolve().is_relative_to(Path("paper").resolve()):
         parser.error("Use a separate reproduction directory")
     if (PAPER / "promotion_history.csv").exists() and args.output.resolve() == OUT.resolve():
         parser.error("The approved layout is frozen. Pass --output to reproduce into a separate directory.")
     OUT = args.output
-    selected = set(CORRECTED if args.figures is None else args.figures)
+    full_package = args.figures is None
+    selected = set(CORRECTED if full_package else args.figures)
+    keys = sorted(SOURCES if full_package else selected)
     protected = set(PAPER.glob("*.pdf")) | set(FINAL.rglob("*.*")) | set(TABLES.rglob("*.csv"))
     protected.add(FIGURES["figure2"])
     protected.add(RELEASE.parent / "publication_typography/figure2.pdf")
@@ -358,7 +362,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=OUT) as directory:
         render_native(Path(directory), selected)
     rows = []
-    for key in sorted(SOURCES):
+    for key in keys:
         previous = FINAL / f"{key}.pdf"
         path = OUT / previous.name
         new_copy = key not in CORRECTED and not path.exists()
@@ -371,9 +375,10 @@ def main():
             assert all(abs(dpi - 450) < .02 for dpi in image.info["dpi"]), key
             assert abs(proof.width / proof.info["dpi"][0] * 25.4 - 178) < .1, key
     write_csv(OUT / "render_checks.csv", rows)
-    write_ink_review()
-    contact_sheet()
-    inventory()
+    if full_package:
+        write_ink_review()
+        contact_sheet()
+        inventory()
     integrity = [dict(path=path, before_sha256=before, after_sha256=sha(path))
                  for path, before in original.items()]
     assert all(row["before_sha256"] == row["after_sha256"] for row in integrity)

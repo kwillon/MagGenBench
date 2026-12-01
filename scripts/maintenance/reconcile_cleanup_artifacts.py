@@ -172,7 +172,7 @@ def review(inventory):
         refs = index[p.name.lower()]
         refs_raw = {kind: sorted(paths) for kind, paths in refs.items()}
         if {"typography_final", "layout_final"} & set(p.parts):
-            refs_raw.setdefault("code", []).append("scripts/analysis/build_final_figure_layout.py (directory inputs)")
+            refs_raw.setdefault("code", []).append("scripts/publication/render_figures.py (directory inputs)")
         if "publication_typography" in p.parts:
             refs_raw.setdefault("code", []).append("scripts/analysis/build_generator_publication_typography.py (directory inputs)")
         if "source_tables" in p.parts:

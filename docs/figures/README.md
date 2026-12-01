@@ -18,7 +18,7 @@ The [canonical figure map](../../paper/figures/README.md) identifies selected
 PDFs and frozen inputs. To rebuild the layout into a separate review folder:
 
 ```powershell
-.venv/Scripts/python.exe scripts/analysis/build_final_figure_layout.py --output reproduced/publication_layout_recheck
+.venv/Scripts/python.exe scripts/publication/render_figures.py --output reproduced/publication_layout_recheck
 ```
 
 ## Figure 7
@@ -35,8 +35,8 @@ Existing outputs are protected. For a safe reproduction:
 ```
 
 Saved 20000-weight S1 distributions are reused (seed 1984). D sums C's first
-five ranks; no weights are resampled. The old `build_paper_figure08_hybrid.py` entry point remains a compatibility
-wrapper and also exports publication number 07. Historical/alternative analyses remain
+five ranks; no weights are resampled. The former `build_paper_figure08_hybrid.py` alias is recoverable from
+`milestone/physical-publication-095f6289`. Historical/alternative analyses remain
 available through `scripts/analysis/build_paper_figure08.py`.
 
 ## Supporting analyses

@@ -27,8 +27,8 @@ final layout builder uses saved values and existing approved supplements.
 Its output path is separate from the canonical publication directory.
 
 ```powershell
-.venv/Scripts/python.exe scripts/analysis/verify_publication_promotion.py
-.venv/Scripts/python.exe scripts/analysis/build_final_figure_layout.py --output reproduced/publication_layout_recheck
+.venv/Scripts/python.exe scripts/validation/verify_publication.py
+.venv/Scripts/python.exe scripts/publication/render_figures.py --output reproduced/publication_layout_recheck
 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests
 ```
 

@@ -50,7 +50,7 @@ are recorded in [publication_checks.json](../../reproduced/reference_evaluation/
 Canonical scripts: `filter/scripts/run_mp_pipeline.py`,
 `filter/scripts/recalculate_dft_mp_only.py`, and
 `filter/scripts/plot_mp_only_publication.py`. The wrapper
-`scripts/analysis/reproduce_figure4_mp_only.py` prepares copied CIFs, performs
+`scripts/reproduction/reproduce_figure4_mp_only.py` prepares copied CIFs, performs
 smoke/full extraction, scores, and joins existing DFT measurements. It never
 launches new DFT. The original summary is
 `filter/paper/results/mp_generator_summary.csv`; measured DFT maps are

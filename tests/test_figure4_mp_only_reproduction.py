@@ -45,7 +45,7 @@ def test_dft_labels_checked_by_hash_and_dataset_after_reordering():
 
 def test_environment_comparison_rejects_disjoint_or_partial_samples():
     check_spec = importlib.util.spec_from_file_location(
-        "figure4_environment", Path(__file__).resolve().parents[1] / "scripts/analysis/check_figure4_environment.py")
+        "figure4_environment", Path(__file__).resolve().parents[1] / "scripts/reproduction/check_figure4_environment.py")
     check = importlib.util.module_from_spec(check_spec)
     check_spec.loader.exec_module(check)
     a = pd.DataFrame({"dataset": ["a", "a"], "structure_id": ["one", "two"],

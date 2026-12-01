@@ -11,7 +11,7 @@ The full suite ran on Windows with Python 3.14.3. Of the 481 tests, 480 passed a
 | Figure 4 environment score identity | 1 | The comparison test uses existing scored tables, but importing the module also imported the scoring-only `cifmagfilter` package. The scoring CLI now imports it when invoked. The disjoint and partial identity checks still run. |
 | Publication PDF manifest | 1 | Figure 1 still has its existing SHA-256 mismatch. This is an author-owned artifact and the manifest needs reconciliation after manual approval. |
 
-The separate `filter/.venv` already provides Python 3.12.13 and `cifmagfilter` 1.0.0. Both CLI extraction and model imports worked in that environment. The extraction and scoring workflow was outside the release regression and was not rerun. The filter package declares Python 3.11–3.13, so the Python 3.14 suite can test the paired score contract independently. [Filter package requirements](../filter/pyproject.toml) · [Environment comparison](../scripts/analysis/check_figure4_environment.py)
+The separate `filter/.venv` already provides Python 3.12.13 and `cifmagfilter` 1.0.0. Both CLI extraction and model imports worked in that environment. The extraction and scoring workflow was outside the release regression and was not rerun. The filter package declares Python 3.11–3.13, so the Python 3.14 suite can test the paired score contract independently. [Filter package requirements](../filter/pyproject.toml) · [Environment comparison](../scripts/reproduction/check_figure4_environment.py)
 
 ## Remaining author action
 
