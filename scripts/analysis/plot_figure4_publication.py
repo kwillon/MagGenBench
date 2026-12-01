@@ -33,10 +33,10 @@ LABELS=('MatterGen base','MatterGen tuned','Con-CDVAE base','Con-CDVAE tuned',
 DFT_ORDER=('mattergen_base','concdvae_base','crystalformer','crystalllm')
 
 
-def add_letter(ax, letter):
-    """Keep the panel letter left-aligned in Ebrima Regular, 14.5 pt."""
+def add_letter(ax, letter, size=14.5):
+    """Keep the panel letter left-aligned in Ebrima Regular."""
     return ax.set_title(letter,loc='left',pad=10,
-                        fontproperties=FontProperties(fname=str(ebrima_font_path()),size=14.5,weight='normal'))
+                        fontproperties=FontProperties(fname=str(ebrima_font_path()),size=size,weight='normal'))
 
 
 def source_layout(stat,dft):
@@ -122,7 +122,7 @@ def read_selected_statistics(data):
     return stat
 
 
-def combined_figure(output,dpi=180,*,preview_statistics=None):
+def combined_figure(output,dpi=180,*,preview_statistics=None,publication_layout=False):
     data=ROOT/'tables/figure_sources/figure4'
     stat=read_selected_statistics(data)
     # Reuse the already selected DFT summary, including its Wilson bounds.
@@ -139,12 +139,20 @@ def combined_figure(output,dpi=180,*,preview_statistics=None):
     plt.rcParams.update({'font.size':9,'axes.labelsize':10,'xtick.labelsize':9,
                          'ytick.labelsize':8.5,'axes.spines.top':False,'axes.spines.right':False,
                          'savefig.facecolor':'white','axes.facecolor':'white'})
-    fig=plt.figure(figsize=(page.width/72,page.height/72))
-    axes=[fig.add_axes([r.x0/page.width,1-r.y1/page.height,r.width/page.width,r.height/page.height]) for r in frames]
+    fig=plt.figure(figsize=(1084.4/72,745/72) if publication_layout else
+                   (page.width/72,page.height/72))
+    coordinates = ([(.145,.597,.340,.344),(.642,.597,.340,.344),
+                    (.115,.115,.370,.343),(.642,.115,.340,.343)]
+                   if publication_layout else
+                   [(r.x0/page.width,1-r.y1/page.height,r.width/page.width,r.height/page.height) for r in frames])
+    axes=[fig.add_axes(position) for position in coordinates]
     a,b,c,d=axes
+    labels = ('MatterGen Base','MatterGen FT','Con-CDVAE Base','Con-CDVAE FT',
+              'Crys-JEPA Base','Crys-JEPA Refined','CrystalFormer Base','CrystalFormer FT',
+              'CrystaLLM Base','CrystaLLM FT') if publication_layout else LABELS
     y=np.arange(10)
     for ax in (a,b):
-        ax.set_yticks(y,LABELS)
+        ax.set_yticks(y,labels)
         ax.tick_params(axis='y',length=0,pad=3)
     for ax in (a,b,d):
         ax.xaxis.grid(True,lw=.6,color='#9099A1',alpha=.17)
@@ -172,22 +180,32 @@ def combined_figure(output,dpi=180,*,preview_statistics=None):
         c.bar(y,vals,width=.73,bottom=bottom,color=color,label=branch)
         bottom+=vals
     c.set_ylim(0,1.03);c.set_xlim(-.6,9.6)
-    c.set_xticks(y,LABELS,rotation=30,ha='right',rotation_mode='anchor')
+    c.set_xticks(y,labels,rotation=36 if publication_layout else 30,ha='right',rotation_mode='anchor')
     c.tick_params(axis='x',labelsize=7.8)
     c.tick_params(axis='y',labelsize=8.5)
     c.set_ylabel('Fraction among magnetic-like candidates')
     c.yaxis.grid(True,lw=.6,color='#9099A1',alpha=.17);c.set_axisbelow(True)
     # A separate row above C's letter uses the existing inter-row whitespace.
-    legend=c.legend(frameon=False,ncol=3,loc='lower right',bbox_to_anchor=(1,1.13),fontsize=8.5)
+    legend=c.legend(frameon=False,ncol=3,loc='lower right',
+                    bbox_to_anchor=(1,1.04 if publication_layout else 1.13),
+                    fontsize=12.5 if publication_layout else 8.5)
     values=dft.confirmation_fraction.to_numpy()
     d.barh(np.arange(4),values,color=[colors[ORDER.index(k)] for k in DFT_ORDER],height=dgeom[1])
     d.errorbar(values,np.arange(4),xerr=np.vstack([values-dft.CI95_low,dft.CI95_high-values]),
                fmt='none',ecolor='#303030',lw=1,capsize=2.4)
-    d.set_yticks(np.arange(4),[LABELS[ORDER.index(k)] for k in DFT_ORDER])
+    d.set_yticks(np.arange(4),[labels[ORDER.index(k)] for k in DFT_ORDER])
     d.tick_params(axis='y',length=0,pad=3)
     d.set_ylim(*dgeom[0]);d.set_xlim(0,1.035);d.set_xticks(np.linspace(0,1,6))
     d.set_xlabel(r'Fraction with $|m_{max}| > 0.5$ $\mu_B$ in DFT')
-    titles=[add_letter(ax,letter) for ax,letter in zip(axes,TITLES)]
+    if publication_layout:
+        for ax in axes:
+            ax.tick_params(axis='x',labelsize=11 if ax is c else 12,pad=6)
+            ax.tick_params(axis='y',labelsize=12.5,pad=8)
+            ax.xaxis.label.set_size(15)
+            ax.yaxis.label.set_size(14)
+            ax.xaxis.labelpad = ax.yaxis.labelpad = 10
+    titles=[add_letter(ax,letter,19.5 if publication_layout else 14.5)
+            for ax,letter in zip(axes,TITLES)]
     # Keep the sizes of all other text, including math, unchanged.
     fig.canvas.draw()
     for text in fig.findobj(match=Text):
@@ -201,7 +219,10 @@ def combined_figure(output,dpi=180,*,preview_statistics=None):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     name='fig04_magnetic_reference_dft'
     for ext in ('png','pdf','svg'):
-        fig.savefig(output/f'{name}.{ext}',dpi=dpi,bbox_inches='tight',pad_inches=.16)
+        with plt.rc_context({'savefig.bbox': None}):
+            fig.savefig(output/f'{name}.{ext}',dpi=dpi,
+                        bbox_inches=None if publication_layout else 'tight',pad_inches=.16,
+                        metadata={'CreationDate':None,'ModDate':None} if ext == 'pdf' else None)
     plt.close(fig)
     with fitz.open(output/f'{name}.pdf') as doc:
         fix_ebrima_to_unicode(doc)
@@ -219,10 +240,11 @@ def combined_figure(output,dpi=180,*,preview_statistics=None):
             for span in line['spans']:assert doc[0].rect.contains(fitz.Rect(span['bbox']))
     assert not doc[0].get_images()
     doc[0].get_pixmap(matrix=fitz.Matrix(1.5,1.5)).save(output/'pdf_render.png')
+    doc.close()
     report={'source_statistics_sha256':hashlib.sha256((data/'figure_statistics.csv').read_bytes()).hexdigest(),
             'selected_artwork_readback_sha256':hashlib.sha256((data/'selected_artwork_statistics_readback.csv').read_bytes()).hexdigest(),
             'frozen_dft_summary_sha256':hashlib.sha256((data/'Figure4D_summary.csv').read_bytes()).hexdigest(),
-            'titles':list(TITLES),'font':'Ebrima Regular','title_size_pt':14.5,
+            'titles':list(TITLES),'font':'Ebrima Regular','title_size_pt':19.5 if publication_layout else 14.5,
             'source_numeric_comparison':'PASS','dft_recalculated':False,
             'legend_title_overlap':False,'vector_pdf':True}
     if preview_statistics is not None:

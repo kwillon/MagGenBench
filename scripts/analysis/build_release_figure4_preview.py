@@ -19,7 +19,23 @@ COHORT = "crystalformer_finetuned"
 CONTRAST = "magnetic_reference_vs_NM_contrast"
 
 
-def run(root):
+def render_unified(output, selected, before, after):
+    """Use the same archived statistics for every cohort in panels A–C."""
+    output.mkdir(parents=True, exist_ok=True)
+    statistics = output / "figure4_unified_statistics.csv"
+    after.to_csv(statistics, lineterminator="\n")
+    comparison = pd.concat({
+        "historical_artwork": selected,
+        "archived_before": before,
+        "archived_after": after,
+        "after_minus_before": after - before,
+        "after_minus_artwork": after - selected,
+    }, names=["population"])
+    comparison.to_csv(output / "figure4_all_cohorts_comparison.csv", lineterminator="\n")
+    combined_figure(output, preview_statistics=statistics)
+
+
+def run(root, *, unified=False):
     manifest = pd.read_csv(root / MANIFEST)
     rejected = manifest.loc[manifest.release_qc_status.eq("rejected")]
     if rejected.structure_id.tolist() != [CO12]:
@@ -39,6 +55,13 @@ def run(root):
     archive = source / "results/mp_only"
     summary, scores, _ = plot["read_data"](archive / "generator_summary.csv",
                                            archive / "generator_scores.csv", False)
+    input_counts = identities.groupby("dataset").size().reindex(ORDER)
+    assert input_counts.eq(2000).all()
+    archived_ids = identities.set_index(["dataset", "structure_id"]).sha256
+    scored_ids = scores.set_index(["dataset", "structure_id"]).sha256
+    assert archived_ids.index.is_unique and scored_ids.index.is_unique
+    pd.testing.assert_series_equal(archived_ids.reindex(scored_ids.index), scored_ids)
+    assert scores[CONTRAST].map(np.isfinite).all() and len(scores) == 18485
     row = scores.sha256.eq(digest)
     if row.sum() != 1 or scores.loc[row, "structure_id"].item() != identity:
         raise ValueError("Archived Figure 4 score does not match its input identity")
@@ -64,6 +87,10 @@ def run(root):
     after = stats(corrected.reset_index(), filtered)
     pd.testing.assert_frame_equal(after.drop(COHORT), before.drop(COHORT))
     selected = read_selected_statistics(root / DATA)
+    if unified:
+        assert len(filtered) == 18484
+        render_unified(root / RELEASE / "figure4_unified_archive", selected, before, after)
+        return
     preview = selected.copy()
     preview.loc[COHORT] = after.loc[COHORT]
 
@@ -112,4 +139,7 @@ def run(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
-    run(parser.parse_args().repo_root.resolve())
+    parser.add_argument("--unified", action="store_true",
+                        help="Preview all ten cohorts from the same saved scoring protocol")
+    args = parser.parse_args()
+    run(args.repo_root.resolve(), unified=args.unified)

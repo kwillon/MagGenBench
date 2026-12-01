@@ -10,6 +10,7 @@ import pandas as pd
 from audit_periodic_geometry import OUT as AUDIT, CO, STAGE, ID, COHORT, POL
 from plot_final_figure5_polish import B_SCREEN, PA, PB, evaluator, figure5, style
 from mvpipeline.analysis.manuscript_figure2_v2 import build_structural_qc_tables, save_manuscript_figure2
+from mvpipeline.analysis.publication_style import GENERATOR_COLORS
 from mvpipeline.enrichment.standardized import STANDARDIZED_COHORTS, sha256_file
 from mvpipeline.thermodynamics.stage4_statistics import (
     MAGNETIC_COLUMNS, VARIANTS, generation_budgets, hull_value, is_complete, paired_confidence,
@@ -120,9 +121,6 @@ def physical_figures(folder):
     counts["complete_count"] = groups.size()
     save(counts, folder, "figure5_display_counts", index=True)
     save(groups[[B_SCREEN, PA, PB, POL]].median(), folder, "figure5_medians", index=True)
-    style()
-    figure5(folder.parent, paired, shade=True, release_labels=True)
-    figure5(folder.parent, paired, focused=False, release_labels=True)
     previous = {key: pd.read_csv(frozen / f"evaluator_{key}.csv") for key in
                 ("a_mass", "a_full_mass", "b_mass", "ab_points", "c_threshold_agreement", "d_coverage")}
     prev_pair = previous["ab_points"]
@@ -149,15 +147,30 @@ def physical_figures(folder):
     coverage["fraction"] = coverage.complete / coverage.qc
     for key, table in previous.items():
         save(table, folder, f"evaluator_{key}")
-    evaluator(folder.parent, previous)
-    evaluator(folder.parent, previous, full_range=True)
+
+
+def render_physical_figures(folder):
+    paired = pd.read_csv(folder / "figure5_plot_points.csv")
+    previous = {key: pd.read_csv(folder / f"evaluator_{key}.csv") for key in
+                ("a_mass", "a_full_mass", "b_mass", "ab_points", "c_threshold_agreement", "d_coverage")}
+    style()
+    figure5(folder.parent, paired, shade=True, release_labels=True)
+    figure5(folder.parent, paired, focused=False, release_labels=True)
+    evaluator(folder.parent, previous, model_colors=GENERATOR_COLORS)
+    evaluator(folder.parent, previous, full_range=True, model_colors=GENERATOR_COLORS)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tables-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--tables-only", action="store_true")
+    mode.add_argument("--physical-figures-only", action="store_true",
+                      help="Render Figure 5 and evaluator PDFs/PNGs from existing release source CSVs")
     args = parser.parse_args()
     folder = OUT / "source_tables"
+    if args.physical_figures_only:
+        render_physical_figures(folder)
+        return
     folder.mkdir(parents=True, exist_ok=True)
     historical, corrected = candidate_snapshot()
     budget = generation_budgets(Path("."), historical.to_dict("records"))
@@ -193,6 +206,7 @@ def main():
     if not args.tables_only:
         structural_figure(folder)
         physical_figures(folder)
+        render_physical_figures(folder)
 
 
 if __name__ == "__main__":

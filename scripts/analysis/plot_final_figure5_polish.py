@@ -13,6 +13,8 @@ from matplotlib.ticker import PercentFormatter
 import numpy as np
 import pandas as pd
 
+from mvpipeline.analysis.publication_style import GENERATOR_COLORS
+
 from plot_publication_physical_redesign import (
     BASE, COHORT, COHORT_ORDER, COHORTS, COLORS, FAMILY, GROUPS, ID, OUT as REDESIGN, PA, PB, POL, SCREEN,
     SIGNED, STAGE, export, grid, panel, span, style,
@@ -47,12 +49,12 @@ def paired_points():
     return paired
 
 
-def draw_cloud(ax, source, x, visible, *, family=None):
+def draw_cloud(ax, source, x, visible, *, family=None, model_colors=COLORS, clip_shift=False):
     model = source if family is None else source.loc[source.generator.eq(family)]
     medians = []
     for key, cohort in model.groupby(COHORT, sort=False):
         ft = COHORT_ORDER.index(key) % 2
-        color = COLORS[FAMILY[key]]
+        color = model_colors[FAMILY[key]]
         points = cohort.loc[visible.reindex(cohort.index)]
         sparse = family == "CrystaLLM"
         ax.scatter(points[x], points[POL], s=12 if sparse else 8,
@@ -64,11 +66,16 @@ def draw_cloud(ax, source, x, visible, *, family=None):
         medians.append((ft, median))
     if family:
         medians.sort(key=lambda row: row[0])
-        ax.annotate("", xy=medians[1][1], xytext=medians[0][1], zorder=4,
-                    arrowprops={"arrowstyle": "->", "lw": 1.8, "color": "black", "clip_on": True})
+        shift = ax.annotate("", xy=medians[1][1], xytext=medians[0][1], zorder=4,
+                            arrowprops={"arrowstyle": "->", "lw": 1.8, "color": "black", "clip_on": True})
+        if clip_shift:
+            shift.arrow_patch.set_clip_path(ax.patch)
 
 
-def figure5(folder, paired, *, focused=True, shade=False, release_labels=False):
+def figure5(folder, paired, *, focused=True, shade=False, release_labels=False, quadrants=None,
+            full_screening=False, view_bounds=None, screening_guides=None, name=None,
+            publication_layout=False):
+    model_colors = GENERATOR_COLORS if release_labels else COLORS
     fig = plt.figure(figsize=(16, 11.5))
     spec = fig.add_gridspec(3, 12, height_ratios=(1.16, 1, 1), left=.075, right=.982, bottom=.073, top=.912,
                            hspace=.29, wspace=.26)
@@ -80,49 +87,98 @@ def figure5(folder, paired, *, focused=True, shade=False, release_labels=False):
         panel(axs, f"{letter}  {group}")
 
     x = B_SCREEN if focused else PB
-    visible = paired.shown_in_focus if focused else pd.Series(True, index=paired.index)
-    xlim = FOCUS_X if focused else span(paired[x], .025)
-    ylim = FOCUS_Y if focused else span(paired[POL], .035)
+    windowed = focused and not full_screening
+    visible = paired.shown_in_focus if windowed else pd.Series(True, index=paired.index)
+    xlim = FOCUS_X if windowed else span(paired[x], .025)
+    if full_screening:
+        xlim = (0, xlim[1])
+    ylim = FOCUS_Y if windowed else span(paired[POL], .035)
+    if view_bounds:
+        xlim, ylim = view_bounds
+        visible = paired[x].between(*xlim) & paired[POL].between(*ylim)
+    hull_threshold, pol_threshold = quadrants or screening_guides or (SCREEN_THRESHOLD, POL_THRESHOLD)
     for ax, family in zip([a, *sub], [None, *GROUPS], strict=True):
         ax.set_xscale("symlog", base=10, linthresh=50 if focused else 25, linscale=1)
         ax.set(xlim=xlim, ylim=ylim)
         if focused:
-            ticks = [0, 50, 100, 500, 1000, 5000]
+            ticks = sorted({0, 50, 100, 500, 1000, 5000, hull_threshold})
+            if not windowed:
+                ticks = [0, 25, 100, 500, 1000, 5000]
+            ticks = [tick for tick in ticks if xlim[0] <= tick <= xlim[1]]
             ax.set_xticks(ticks, [f"{x:,}" for x in ticks])
-            ax.set_yticks([0, .5, 1, 2, 3])
-        if shade:
-            ax.fill_between([0, SCREEN_THRESHOLD], POL_THRESHOLD, ylim[1], color=".35", alpha=.095, lw=0, zorder=0)
-        ax.axvline(SCREEN_THRESHOLD, color=".32", ls=":", lw=.95, zorder=1)
-        ax.axhline(POL_THRESHOLD, color=".32", ls=":", lw=.95, zorder=1)
+            yticks = [0, .5, 1, 2, 3] if windowed else [0, 1.5, 3, 5, 10]
+            if view_bounds:
+                yticks = sorted(set(yticks) | {pol_threshold})
+            ax.set_yticks([tick for tick in yticks if ylim[0] <= tick <= ylim[1]])
+        if quadrants:
+            draw_quadrants(ax, xlim, ylim, hull_threshold, pol_threshold,
+                           fontsize=(12.5 if view_bounds or not full_screening else 11)
+                           if publication_layout else 9,
+                           fourth_offset=16 if publication_layout and family == "Con-CDVAE"
+                           and pol_threshold == .5 else 5)
+        elif shade:
+            ax.fill_between([0, hull_threshold], pol_threshold, ylim[1], color=".35", alpha=.095, lw=0, zorder=0)
+        ax.axvline(hull_threshold, color=".32", ls=":", lw=.95, zorder=1)
+        ax.axhline(pol_threshold, color=".32", ls=":", lw=.95, zorder=1)
         if not focused:
             ax.axvline(0, color=".40", lw=.7, zorder=1)
-        draw_cloud(ax, paired, x, visible, family=family)
+        draw_cloud(ax, paired, x, visible, family=family, model_colors=model_colors,
+                   clip_shift=publication_layout)
         grid(ax)
     for ax in (sub[1], sub[2], sub[4]):
         ax.tick_params(axis="y", labelleft=False)
     for ax in sub[:3]:
         ax.tick_params(axis="x", labelbottom=False)
-    handles = [Line2D([], [], ls="", marker="o", color=COLORS[g], label=g) for g in GROUPS]
+    handles = [Line2D([], [], ls="", marker="o", color=model_colors[g], label=g) for g in GROUPS]
     handles += [Line2D([], [], ls="", marker="o", color=".2", label="Base"),
                 Line2D([], [], ls="", marker="^", color=".2", label="FT / Refined"),
                 Line2D([], [], ls="", marker="D", color=".2", markerfacecolor="white", label="Base median"),
                 Line2D([], [], ls="", marker="D", color=".2", label="FT / Refined median")]
-    fig.legend(handles=handles, ncols=len(handles), frameon=False, loc="upper center", bbox_to_anchor=(.5, .981))
+    fig.legend(handles=handles, ncols=len(handles), frameon=False, loc="upper center",
+               bbox_to_anchor=(.5, .981), **({"fontsize": 13.5, "columnspacing": 1.0,
+                                             "handletextpad": .32} if publication_layout else {}))
     xlabel = fig.supxlabel("Predicted energy above hull (meV/atom)" if focused and release_labels else
                            ("Screening" if focused else "Signed hull") + " distance (meV/atom)", y=.023)
     ylabel = fig.supylabel("Predicted magnetic polarization (T)" if release_labels else
                            "Signed magnetic polarization (T)", x=.02)
     # Figure-level shared axis text has the same size as canonical Figure 5 axes.
-    export_figure5(fig, folder, xlabel, ylabel,
-                  "figure5_final" if shade else "figure5_final_unshaded" if focused else "figure5_full_range")
+    export_figure5(fig, folder, xlabel, ylabel, name or (
+        "figure5_final" if shade else "figure5_final_unshaded" if focused else "figure5_full_range"),
+                  publication_layout=publication_layout)
 
 
-def export_figure5(fig, folder, xlabel, ylabel, name):
-    from mvpipeline.analysis.typography import prepare_figure_typography
+def draw_quadrants(ax, xlim, ylim, hull, polarization, *, fontsize=9, fourth_offset=5):
+    for label, x, y, color in (
+        ("I", (xlim[0], hull), (polarization, ylim[1]), GENERATOR_COLORS["MatterGen"]),
+        ("II", (hull, xlim[1]), (polarization, ylim[1]), GENERATOR_COLORS["Con-CDVAE"]),
+        ("III", (xlim[0], hull), (ylim[0], polarization), GENERATOR_COLORS["Crys-JEPA"]),
+        ("IV", (hull, xlim[1]), (ylim[0], polarization), "#777777"),
+    ):
+        ax.fill_between(x, *y, color=color, alpha=.12, lw=0, zorder=0)
+        boundary = ax.transData.transform((x[0], y[1]))
+        fx, fy = ax.transAxes.inverted().transform(boundary)
+        ax.annotate(label, (fx, fy), xycoords="axes fraction",
+                    xytext=(fourth_offset if label == "IV" else 5, -4), textcoords="offset points",
+                    va="top", fontsize=fontsize, color=".27", zorder=6)
 
-    prepare_figure_typography(fig)
+
+def export_figure5(fig, folder, xlabel, ylabel, name, *, publication_layout=False):
+    from mvpipeline.analysis.typography import apply_ebrima_typography, prepare_figure_typography
+
+    if publication_layout:
+        apply_ebrima_typography()
+        for ax in fig.axes:
+            ax.tick_params(labelsize=12)
+            title = ax._left_title
+            label = title.get_text()
+            if label:
+                title.set_text(label[:1])
+                title.set_size(18.5)
+                ax.set_title(label[1:].strip(), loc="center", fontsize=17)
+    else:
+        prepare_figure_typography(fig)
     for artist in (xlabel, ylabel):
-        artist.set_fontsize(11.5)
+        artist.set_fontsize(15.5 if publication_layout else 11.5)
     fig.savefig(folder / f"{name}.pdf", dpi=450, metadata={"CreationDate": None, "ModDate": None})
     fig.savefig(folder / f"{name}.png", dpi=450)
     plt.close(fig)
@@ -136,8 +192,9 @@ def render_density(ax, table, norm):
                          shading="flat", rasterized=True)
 
 
-def evaluator(folder, previous, full_range=False):
-    fig, ((a, b), (c, d)) = plt.subplots(2, 2, figsize=(13.2, 9.2), layout="constrained")
+def evaluator(folder, previous, full_range=False, *, model_colors=COLORS, publication_layout=False):
+    fig, ((a, b), (c, d)) = plt.subplots(2, 2, figsize=(13.2, 10.1 if publication_layout else 9.2),
+                                        layout="constrained")
     a_bins = previous["a_full_mass" if full_range else "a_mass"]
     if full_range:
         a.set_xscale("symlog", linthresh=25)
@@ -160,7 +217,7 @@ def evaluator(folder, previous, full_range=False):
     b.set_xscale("symlog", linthresh=25)
     b.axhline(0, color=".2", lw=.8)
     b.axhline(previous["ab_points"].b_minus_a_meV_per_atom.median(), color=".25", lw=.9, ls="--", label="Median B − A")
-    b.legend(loc="lower right", frameon=False)
+    b.legend(loc="lower right", frameon=False, borderaxespad=1 if publication_layout else .5)
     b.set(xlabel="Mean of A and B (meV/atom)", ylabel="B − A (meV/atom)")
     panel(b, "B  Signed difference")
     scale = fig.colorbar(image, ax=[a, b], fraction=.04, pad=.03, format=PercentFormatter(1, decimals=2))
@@ -178,12 +235,13 @@ def evaluator(folder, previous, full_range=False):
     c.set(xticks=range(3), xticklabels=ticks, ylim=(0, 1), xlabel="Strict threshold (meV/atom)",
           ylabel="Fraction passing either mode")
     c.yaxis.set_major_formatter(PercentFormatter(1))
-    c.legend(ncols=3, loc="upper center", bbox_to_anchor=(.5, -.18), frameon=False)
+    c.legend(ncols=3, loc="upper center",
+             bbox_to_anchor=(.5, -.20 if publication_layout else -.18), frameon=False)
     panel(c, "C  Threshold agreement")
     coverage = previous["d_coverage"]
     for i, key in enumerate(COHORT_ORDER):
         row = coverage.loc[coverage[COHORT].eq(key)].set_index("mode").fraction
-        color = COLORS[FAMILY[key]]
+        color = model_colors[FAMILY[key]]
         d.plot([row.a, row.b], [i, i], color=color, lw=1)
         d.scatter(row.a, i, s=41, facecolors="white", edgecolors=color, lw=1.05, zorder=3)
         d.scatter(row.b, i, s=20, color=color, zorder=4)
@@ -194,7 +252,30 @@ def evaluator(folder, previous, full_range=False):
     grid(d)
     panel(d, "D  Reference coverage")
     name = "hull_evaluator_polished_full_range" if full_range else "hull_evaluator_polished"
-    export(fig, folder, name)
+    if publication_layout:
+        from mvpipeline.analysis.typography import apply_ebrima_typography
+        apply_ebrima_typography()
+        fig.get_layout_engine().set(w_pad=.16, h_pad=.12, wspace=.06, hspace=.06)
+        for ax in (a, b, c, d):
+            ax.tick_params(labelsize=12, pad=5)
+            ax.xaxis.label.set_size(15)
+            ax.yaxis.label.set_size(15)
+            ax.xaxis.labelpad = ax.yaxis.labelpad = 7
+            title = ax._left_title
+            title.set_size(17)
+            title.set_fontweight("normal")
+            if ax.get_legend():
+                for artist in ax.get_legend().get_texts():
+                    artist.set_size(13)
+        d.tick_params(axis="y", labelsize=11.5, pad=7)
+        scale.ax.tick_params(labelsize=12, pad=5)
+        scale.ax.yaxis.label.set_size(15)
+        with plt.rc_context({"savefig.bbox": None}):
+            fig.savefig(folder / f"{name}.pdf", dpi=450,
+                        metadata={"CreationDate": None, "ModDate": None})
+        plt.close(fig)
+    else:
+        export(fig, folder, name)
 
 
 def main():

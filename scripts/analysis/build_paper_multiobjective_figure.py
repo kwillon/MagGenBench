@@ -60,13 +60,14 @@ def contrast_text(rgba):
     return "white" if 1.05/(bg+.05) > dark_ratio else DARK
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=REPO / "paper/figures")
     parser.add_argument("--audit-dir", type=Path, default=REPO / "reproduced/figure7/canonical")
     parser.add_argument("--preview-dir", type=Path, help="PNG destination; defaults to reproduced/figure7/previews for publication exports")
     parser.add_argument("--source-dir", type=Path, help="Use validated release tables for a separate preview")
-    args = parser.parse_args()
+    parser.add_argument("--publication-layout", action="store_true")
+    args = parser.parse_args(argv)
     if args.source_dir and args.output_dir.resolve().is_relative_to((REPO / "paper").resolve()):
         parser.error("Release tables may only produce a separate preview")
     preview_dir = args.preview_dir or (REPO / "reproduced/figure7/previews" if args.output_dir.resolve() == (REPO / "paper/figures").resolve() else args.output_dir)
@@ -194,6 +195,8 @@ def main():
 
     offsets = [(7, 4), (7, -12), (-35, 10), (-48, -13), (7, 6), (8, 7),
                (7, -12), (7, 6), (8, -2), (7, 6)]
+    if args.publication_layout:
+        offsets[1], offsets[6], offsets[8] = (11, -15), (8, -4), (10, -3)
     for i, (cohort, label, short) in enumerate(COHORTS):
         x, y, _ = panel_b.iloc[i, :3]
         marker = "s" if cohort.endswith("_finetuned") else "D" if cohort.endswith("_refined") else "o"
@@ -235,7 +238,7 @@ def main():
     d.grid(axis="x", alpha=.25, linewidth=.5)
     d.set_axisbelow(True)
     for bar, value in zip(bars, panel_d.top5_pct):
-        d.text(value+1.2, bar.get_y()+bar.get_height()/2, f"{value:.3f}%",
+        d.text(value+(1.6 if args.publication_layout else 1.2), bar.get_y()+bar.get_height()/2, f"{value:.3f}%",
                va="center", ha="left", fontsize=11, color=DARK)
     for ax in (a, c):
         ax.set_yticks(range(10), LABELS)
@@ -248,6 +251,24 @@ def main():
             spine.set_visible(False)
     # No footer, caption, or explanatory text below the four panels.
     prepare_figure_typography(fig)
+    if args.publication_layout:
+        d.set_xlim(0, 122)
+        for ax in (a, b, c, d):
+            title = ax._left_title
+            label = title.get_text()
+            title.set_text(label[0])
+            title.set_size(19.5)
+            ax.set_title(label[1:].strip(), fontsize=17.15, pad=12)
+            ax.tick_params(axis="both", labelsize=12.5, pad=6)
+            ax.xaxis.label.set_size(15)
+            ax.yaxis.label.set_size(15)
+        for artist in (*a.texts, *b.texts, *d.texts):
+            artist.set_size(12.5)
+        for colorbar in (cb_a, cb_c):
+            colorbar.ax.tick_params(labelsize=12)
+            colorbar.ax.xaxis.label.set_size(14)
+        for artist in (*legend_b.get_texts(), legend_b.get_title()):
+            artist.set_size(12.5)
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     annotations = list(b.texts)
@@ -269,7 +290,9 @@ def main():
     preview_dir.mkdir(parents=True, exist_ok=True)
     args.audit_dir.mkdir(parents=True, exist_ok=True)
     for path in paths:
-        fig.savefig(path, dpi=300, bbox_inches="tight", pad_inches=.08)
+        fig.savefig(path, dpi=300, bbox_inches="tight", pad_inches=.08,
+                    metadata={"CreationDate": None, "ModDate": None} if
+                    args.publication_layout and path.suffix == ".pdf" else None)
     plt.close(fig)
     for name, frame in zip(audit_names[:4], (panel_a, panel_b, panel_c, panel_d)):
         frame.to_csv(args.audit_dir/name)

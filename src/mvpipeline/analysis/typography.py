@@ -13,6 +13,20 @@ from pathlib import Path
 
 FONT_SIZE_INCREASE_PT = 0.5
 
+# Opt-in increases for the publication review. Historical exporters keep
+# their original sizes and continue to use FONT_SIZE_INCREASE_PT.
+PUBLICATION_REVIEW_INCREASE_PT = {
+    "panel letter": 3, "panel title": 2, "axis label": 2, "tick": 1.5,
+    "cohort label": 2, "legend": 2, "annotation": 1.5, "heatmap cell": 1,
+    "colorbar label": 2, "colorbar tick": 1,
+}
+PUBLICATION_FINAL_INCREASE_PT = {
+    **dict.fromkeys(PUBLICATION_REVIEW_INCREASE_PT, 2),
+    "axis label": 3,
+    "heatmap cell": 1.5,
+    "quadrant label": 1.5,
+}
+
 
 def publication_figure_name(name):
     """Map the former selected Figure 8 filename; leave historical variants intact."""

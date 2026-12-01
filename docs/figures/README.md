@@ -5,13 +5,21 @@ No model training or new structure generation is needed for publication plots.
 
 - [Figure 2](figure2_reproduction.md): full harmonized QC populations.
 - [Figure 3](figure3_reproduction.md): ten-set descriptors and frozen inputs.
-- [Figure 4 and S1-S4](figure4_supp_provenance.md): updated coauthor artwork, DFT inputs, supplementary order and reproduction.
+- [Figure 4](figure4_release_reconciliation.md): unified MP-only archive, historical Q75/Q95 discrepancy and frozen DFT summary.
+- [Historical Figure 4 and S1–S4 provenance](figure4_supp_provenance.md).
 - [Historical Figure 4](figure4_reproduction.md): previous statistical vectors and recalculation limitations.
 - [Figures 3/5 styling history](figures_3_5_polish.md).
-- Figure 5: `python scripts/illustrations/plot_manuscript_figure5_v2.py --help`.
+- Figure 5: selected release artwork uses complete Mode B and the 100 meV/atom and 0.5 T limits. The older total-energy/moment chart has a separate historical entry point.
 - Figure 6: `python scripts/illustrations/plot_fig06_diversity_adaptation_palette_preview.py`.
 - PCA: `python scripts/illustrations/plot_paper_pca.py` exports ten-set alternatives;
   the selected S2 is restored from the eight-set artwork (see current provenance).
+
+The [canonical figure map](../../paper/figures/README.md) identifies selected
+PDFs and frozen inputs. To rebuild the layout into a separate review folder:
+
+```powershell
+.venv/Scripts/python.exe scripts/analysis/build_final_figure_layout.py --output reproduced/publication_layout_recheck
+```
 
 ## Figure 7
 

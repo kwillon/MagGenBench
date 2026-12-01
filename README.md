@@ -53,16 +53,12 @@ for the updated comparison are stored in
 | Figure 6 | Compound classes and chemical diversity |
 | Figure 7 | Five metrics; S1 Pareto, rank stability and Top-5 frequency |
 
-Figure 4 is `paper/figures/fig04_magnetic_reference_dft.pdf`. Its publication
-design preserves the statistical vectors and layout of the updated collaborator
-PDF, `Figure4_DFT.pdf`. The native Matplotlib renderer uses Ebrima Regular
-panel titles matching Figure 3 and preserves the audited plotted values.
-Panels A-C use the MP-only reference setup without MAGNDATA. Panel D contains
-previously obtained DFT results and is not an independent validation of A-C.
-See [current provenance and reproduction](docs/figures/figure4_supp_provenance.md)
-and the [caption](paper/figures/figure_captions.md#figure-4). The selected design
-and S2-S4 are reproduced by `scripts/analysis/build_figure4_supp_publication.py`.
-Previous publication versions remain under `paper/figures/legacy/`.
+Figure 4 uses a single MP-only SMACT 4.0.2 archive protocol for all ten
+cohorts in panels A–C. Panel D uses the frozen retrospective DFT summary.
+The historical CrystalFormer FT Q75/Q95 discrepancy and the 1,999 scored
+denominator are documented in the [Figure 4 reconciliation](docs/figures/figure4_release_reconciliation.md).
+The [publication figure map](paper/figures/README.md) lists the selected PDFs,
+captions, inputs and restoration information.
 
 ## CIFMagFilter — Magnetic reference screening
 
@@ -83,17 +79,14 @@ AFM, FM, FiM, and NM branches, represented by 45 descriptors and screened with
 reference space; it is not a prediction of a material's magnetic ground state.
 Use a separate Python 3.11–3.13 environment for this workflow.
 
-Supplementary figures under `paper/figures/` follow manuscript order:
-S1 `supp01_descriptor_space_ten_sets.pdf`, S2 `supp02_descriptor_space.pdf`,
-S3 `supp03_reference_space_validation.pdf`, and S4 `supp04_magnetic_branch_agreement.pdf`.
-S1 retains the ten-cohort descriptor-space organization; S2 restores the supplied
-eight-set descriptor organization artwork. PCA loadings remain archived at
-`paper/figures/legacy/supp00_pca_loadings.pdf`.
+The [supplementary figure map](paper/figures/README.md#supplementary-figures)
+retains S1–S4 and records proposed citation numbers for the new physical
+screening supplements. S2 preserves the supplied eight-set artwork.
 
-The CHGNet energy values are predicted total energies per atom,
-not formation energies or energies above the convex hull.
-DXMag magnetic moments are composition-based predictions,
-not magnetic ground-state labels.
+Figure 5 uses complete-reference Mode B CHGNet-derived hull estimates and
+DXMag-derived magnetic polarization. DXMag moments are composition-based
+predictions. See the [caption](paper/figures/figure_captions.md#figure-5)
+for the screening thresholds and plotting window.
 
 ## Current Scientific Workflow
 

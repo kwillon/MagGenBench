@@ -1,6 +1,8 @@
 # MagGenBench publication release
 
-The revised analytical population is ready for author review. Promotion of the separate figure previews and the canonical Figure 1 checksum require author action. The branch is prepared for local handoff without push or merge.
+The [canonical captions](../paper/figures/figure_captions.md) define Figure 5 and strict screening at 100 and 25 meV/atom, respectively. The 50 meV/atom results below record the earlier comparison.
+
+Figure 3–7 and the approved supplementary figures have been promoted to `paper/figures/`. Figure 1 awaits the final Illustrator export. The [publication figure map](../paper/figures/README.md) records the selected files and historical recovery.
 
 ## Population and physical results
 
@@ -17,7 +19,7 @@ The release marks `crystalformer_ft__cf_repr_ft_v1__s12__000066` rejected for a 
 
 At 50 meV/atom and 0.5 T, the confirmed-to-possible counts remain 45–47 in Mode A and 969–973 in Mode B per 20,000 generated. Excluding negative signed hull distances gives 38–40 and 796–800. All grid yield counts and yield ranks remain unchanged. Among the release common complete cases, the paired MAE is 47.46 meV/atom and mean signed B−A is −44.87 meV/atom. The 927 approximate B rows, 139 Yb-reference failures and four missing candidate energies retain their status. The shaded Figure 5 window contains the same 10,279 points. The removed point was beyond both axes, so the 931 off-window points comprise 655 hull-only, 214 polarization-only and 62 both.
 
-Figures 2 and 3 use the release cohort sizes and membership. Figure 3 changes CrystalFormer FT panel A's nonzero 3d count 1,291→1,290 and panel C's applicable count 1,310→1,309. Figure 5 uses the selected A–F design, corrected medians, the requested axis wording, and separate signed and near-hull supplementary exports. Figure 6 uses the refreshed uniqueness, formula–space-group diversity and compound-class shares. Figure 7 uses corrected S1–S3 objective values and the historical 20,000 fixed-seed weights. Supplementary Figure S1 refits the existing descriptor-space PCA with 12,280 composition/symmetry rows and 9,281 magnetic-geometry rows. The other existing supplementary views do not consume the excluded candidate.
+Figure 2 remains the historical artwork. Figure 3 uses the corrected cohort sizes and membership. CrystalFormer FT panel A's nonzero 3d count changes from 1,291 to 1,290 and panel C's applicable count from 1,310 to 1,309. Figure 5 uses the selected A–F design, corrected medians and separate signed and near-hull supplementary exports. Figure 6 uses the refreshed uniqueness, formula–space-group diversity and compound-class shares. Figure 7 uses corrected S1–S3 objective values and the historical 20,000 fixed-seed weights. Supplementary Figure S1 plots saved release PCA outputs with 12,280 composition/symmetry rows and 9,281 magnetic-geometry rows.
 
 ## CrystalFormer Base formula correction
 
@@ -33,9 +35,9 @@ Store signed distances and use `max(0, signed distance)` for the nonnegative scr
 
 ## Release gates
 
-- Figure 1 remains author-owned. Review the final Illustrator text and verify its new SHA-256 after the author's export. The suite currently has 480 passes and one historical checksum failure. [Regression details](release_regression.md)
-- Figure 4's archive-score preview removes the identified Co₁₂ row from panels A–C. Its cohort statistic changes from 1,841/2,000 to 1,840/1,999 magnetic-like. Its DFT subset is independent of this removal. The selected legacy artwork's Q75/Q95 values do not reproduce from the archived scores, so the proposed replacement needs author approval. [Figure 4 audit boundary](../reproduced/physical_evaluation/publication_release/figure4_release_boundary.md)
-- Confirm the publisher's final Figure 5 insertion width and approve the candidate previews before replacing any canonical PDFs. The visual proof uses an assumed full width of 178 mm at 300 dpi. Apply the manuscript update map by hand. [Figure 5 size proof](../reproduced/physical_evaluation/publication_release/quality_review/figure5_178mm_300dpi.png) · [Manuscript map](release_manuscript_map.md) · [Figure 1 handoff](release_figure1_author_edits.md)
+- Figure 1 remains author-owned. Verify the final SHA-256 after the Illustrator export. The MagGenBench regression has 487 passes and one historical Figure 1 checksum failure. [Regression XML](../reproduced/publication_promotion/regression_maggenbench.xml)
+- Canonical Figure 4 uses one archived protocol across all ten cohorts. The CrystalFormer FT statistic changes from 1,841/2,000 to 1,840/1,999 magnetic-like after excluding Co₁₂. Panel D keeps its archived DFT summaries. The historical Q75/Q95 discrepancy remains unresolved. [Figure 4 reconciliation](figures/figure4_release_reconciliation.md)
+- Confirm final manuscript citation order for Supplementary S5–S12. The visual proof uses a full width of 178 mm at 300 dpi. Apply the manuscript update map by hand. [Figure 5 size proof](../reproduced/physical_evaluation/publication_release/generator_benchmark/layout_final/preview_178mm/figure5.png) · [Manuscript map](release_manuscript_map.md) · [Figure 1 handoff](release_figure1_author_edits.md)
 
 ## Reproduce from the frozen workspace
 
@@ -55,3 +57,7 @@ Start with the completed Stage 3/4 CSVs and the published integration-review dat
 ```
 
 Figure 6 and Figure 7 protect existing outputs. To repeat those exports alongside the saved versions, use fresh output directories and distinct Figure 7 audit directory. Historical snapshots stay in their original directories with hashes recorded in the release manifest. The local release contains derived CSVs, previews and verification evidence. Git contains code and documentation.
+
+Use `.venv/Scripts/python.exe scripts/analysis/build_physical_publication_release.py --physical-figures-only` to render Figure 5 and both evaluator previews from the existing release CSVs. The model colors use the family swatches from the Figure 3 publication palette. The evaluator density colors and normalization remain as specified above.
+
+See the [magnetization supplement](magnetization_release.md) for signed magnetic properties and volume normalization across all 12,280 structures, with reproduction instructions.

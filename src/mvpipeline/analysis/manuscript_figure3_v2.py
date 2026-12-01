@@ -273,7 +273,8 @@ def _boxplot(ax, data):
     return box
 
 
-def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, audit=None):
+def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, audit=None,
+                            layout_pdf=None):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -285,20 +286,42 @@ def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, aud
     if audit is None:
         audit = build_figure3_audit(df, df["analysis_cohort"].value_counts().to_dict())
     apply_publication_style()
-    fig = plt.figure(figsize=(16, 9), constrained_layout=True)
-    outer = fig.add_gridspec(3, 2, height_ratios=[0.22, 1.8, 1])
+    fig = plt.figure(figsize=(16, 10.1 if layout_pdf else 9), constrained_layout=True)
+    if layout_pdf:
+        from .typography import apply_ebrima_typography
+        apply_ebrima_typography()
+        fig.get_layout_engine().set(w_pad=0.15, h_pad=0.10, wspace=0.045, hspace=0.025)
+    outer = fig.add_gridspec(3, 2, height_ratios=[0.29 if layout_pdf else 0.22, 1.8, 1])
     legend_ax = fig.add_subplot(outer[0, :])
     legend_ax.axis("off")
-    generator_legend = legend_ax.legend(handles=[
+    generators = [
         Patch(facecolor=color, label=name) for name, color in GENERATOR_COLORS.items()
-    ], title="Generator", loc="center left", ncol=5, frameon=False,
-       columnspacing=1.0, handletextpad=0.5)
-    legend_ax.add_artist(generator_legend)
-    legend_ax.legend(handles=[
+    ]
+    versions = [
         Patch(facecolor="#DDDDDD", edgecolor="#23324F", label="Base"),
         Patch(facecolor="#DDDDDD", edgecolor="#23324F", hatch=ADAPTED_HATCH,
-              label="Fine-tuned / Refined"),
-    ], title="Version", loc="center right", frameon=False)
+              label="FT / Refined" if layout_pdf else "Fine-tuned / Refined"),
+    ]
+    if layout_pdf:
+        spacer = Patch(facecolor="none", edgecolor="none", label=" ")
+        second_row = [spacer, versions[0], versions[1], spacer, spacer]
+        legend_ax.legend(handles=[item for column in zip(generators, second_row)
+                                  for item in column], ncol=5, loc="center",
+                         fontsize=13.5, frameon=False, labelspacing=0.45,
+                         columnspacing=1.6, handletextpad=0.5)
+    else:
+        generator_legend = legend_ax.legend(handles=generators, title="Generator",
+                                            loc="center left", ncol=5, frameon=False,
+                                            columnspacing=1.0, handletextpad=0.5)
+        legend_ax.add_artist(generator_legend)
+        legend_ax.legend(handles=versions, title="Version", loc="center right", frameon=False)
+
+    def format_title(axis, panel, title):
+        if layout_pdf:
+            axis.set_title(panel, loc="left", fontsize=19.5, pad=10)
+            axis.set_title(title, fontsize=17.15 if panel == "C" else 18, pad=10)
+        else:
+            axis.set_title(f"{panel}   {title}", loc="left", fontweight="bold", pad=10)
     for column, (panel, variable, title) in enumerate(zip(
         ("A", "B"), VARIABLES[:2], ("3d transition-metal fraction", "Configured lanthanide fraction"),
     )):
@@ -313,11 +336,11 @@ def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, aud
                 bar.set_hatch(ADAPTED_HATCH)
             top.text(index, value + 2 if value == value else 2,
                      f"{value:.1f}" if value == value else "NA",
-                     ha="center", va="bottom", fontsize=10)
+                     ha="center", va="bottom", fontsize=13 if layout_pdf else 10)
         top.set_ylim(0, 125)
         top.set_yticks([0, 25, 50, 75, 100])
         top.set_ylabel("Prevalence (%)")
-        top.set_title(f"{panel}   {title}", loc="left", fontweight="bold", pad=10)
+        format_title(top, panel, title)
         _format_axis(top, [])
         top.tick_params(axis="x", bottom=False, labelbottom=False)
         nonzero = []
@@ -344,8 +367,17 @@ def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, aud
     _format_axis(ax, [COHORT_LABELS[key].replace("\n", " ")
                       + f"\nn={int(audit.loc[key, 'C_applicable'])}" for key in COHORT_ORDER])
     ax.set_ylabel("Magnetic-neighbor fraction")
-    ax.set_title("C   Local magnetic-neighbor environment (applicable records)", loc="left",
-                 fontweight="bold", pad=10)
+    format_title(ax, "C", "Local magnetic-neighbor environment (applicable records)")
+    if layout_pdf:
+        for axis in fig.axes[1:]:
+            axis.tick_params(axis="x", labelsize=11.15, pad=9)
+            axis.tick_params(axis="y", labelsize=13, pad=6)
+            axis.yaxis.label.set_size(15.5)
+            axis.yaxis.labelpad = 11
+        with matplotlib.rc_context({"savefig.bbox": None}):
+            fig.savefig(layout_pdf, metadata={"CreationDate": None, "ModDate": None})
+        plt.close(fig)
+        return layout_pdf
     paths = save_analysis_v2_figure_bundle(fig, output_dir, FIGURE_BASENAME,
                                           preserve_canvas=True)
     plt.close(fig)

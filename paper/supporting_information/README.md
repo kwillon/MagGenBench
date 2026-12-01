@@ -2,6 +2,8 @@
 
 The full manuscript is external. Numbers S7–S9 remain provisional; check order
 of first citation against the submission before finalizing.
+The [supplementary figure sequence](../figures/README.md#supplementary-figures)
+has separate numbering. The canonical supplementary PDFs are in that directory.
 
 | Content order | Publication material | Frozen numerical sources |
 |---|---|---|

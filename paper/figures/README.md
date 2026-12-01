@@ -1,53 +1,56 @@
 # Publication figures
 
-Selected publication PDFs, captions, this map, checksums and `legacy/` belong here.
-Captions are consolidated in [figure_captions.md](figure_captions.md).
-Raster previews and technical audits live under `reproduced/`.
+These are the selected PDFs. The [captions](figure_captions.md) use the local
+publication numbers. The manuscript is maintained separately.
 
-| Figure | Selected PDF | Reproduction code | Scientific inputs |
-|---|---|---|---|
-| 1 | [Pipeline](fig01_pipeline.pdf) | Supplied artwork; historical code in `scripts/illustrations/plot_paper_pipeline_v3.py` | [Source](../../reproduced/figure1/fig01_pipeline_source.png); [preview](../../reproduced/figure1/previews/fig01_pipeline.png) |
-| 2 | [Structural QC](fig02_structural_overview.pdf) | `scripts/illustrations/plot_manuscript_figure2_v2.py` | Full `tables/02_validation/` and `tables/03_features/` QC records |
-| 3 | [Magnetic domain](fig03_magnetic_domain.pdf) | `scripts/illustrations/plot_manuscript_figure3_v2.py` | Frozen `tables/10_analysis_v2_magnetic/` plus FT descriptors in `tables/figure_sources/` |
-| 4 | [Reference screening / DFT](fig04_magnetic_reference_dft.pdf) | `scripts/analysis/build_figure4_supp_publication.py --figure4-only`; native `plot_figure4_publication.py` | Frozen selected-artwork statistics and DFT summary, guarded against supplied `Figure4_DFT.pdf`; see [provenance](../../docs/figures/figure4_supp_provenance.md) |
-| 5 | [Energy–magnetism](fig05_energy_magnetism.pdf) | `scripts/illustrations/plot_manuscript_figure5_v2.py` | `tables/figure_sources/fig05_energy_magnetism.csv` |
-| 6 | [Diversity / adaptation](fig06_diversity_adaptation.pdf) | `scripts/illustrations/plot_fig06_diversity_adaptation_palette_preview.py` | `tables/figure_sources/fig06_compound_classes.csv`, `fig06_diversity_summary.csv` |
-| 7 | [Multiobjective trade-offs](fig07_multiobjective.pdf) | `scripts/analysis/build_paper_multiobjective_figure.py` | `tables/figure_sources/figure8/figure08_scenario_{metrics,rankings,pareto}_v2.csv` |
-| Supplementary 1 | [Ten-set descriptor space](supp01_descriptor_space_ten_sets.pdf) | `scripts/illustrations/plot_paper_pca.py` | Frozen analysis and two FT descriptor CSVs |
-| Supplementary 2 | [Descriptor space](supp02_descriptor_space.pdf) | `scripts/analysis/build_figure4_supp_publication.py` | Restored eight-set `legacy/descriptor_space_pca.pdf`, text-only Ebrima conversion |
-| Supplementary 3 | [Reference-space validation](supp03_reference_space_validation.pdf) | `scripts/analysis/external/plot_figures_maggenbench.py` via the publication builder | Frozen MP-only four-class confusion counts, 8,000 references |
-| Supplementary 4 | [Magnetic-branch agreement](supp04_magnetic_branch_agreement.pdf) | Same builder and external script | Frozen MP-only three-branch confusion counts, 6,000 magnetic references |
+| Figure | Selected PDF | Frozen numerical inputs and provenance |
+|---|---|---|
+| 1 | [Pipeline](fig01_pipeline.pdf) | Author-supplied artwork |
+| 2 | [Structural QC](fig02_structural_overview.pdf) | [Historical harmonized QC](../../docs/figures/figure2_reproduction.md) |
+| 3 | [Magnetic domain](fig03_magnetic_domain.pdf) | Corrected release `source_tables/figure3_release_plot_inputs.csv` and `figure3_release_availability.csv` |
+| 4 | [Reference screening and DFT](fig04_magnetic_reference_dft.pdf) | Unified release `figure4_unified_archive/figure4_unified_statistics.csv` and [frozen DFT summary](../../tables/figure_sources/figure4/Figure4D_summary.csv). [Reconciliation](../../docs/figures/figure4_release_reconciliation.md) |
+| 5 | [Energy above hull and polarization](fig05_energy_magnetism.pdf) | Release `source_tables/figure5_plot_points.csv` and `figure5_display_counts.csv`. Complete Mode B, ≤100 meV/atom and ≥0.5 T |
+| 6 | [Composition and diversity](fig06_diversity_adaptation.pdf) | Release `source_tables/fig06_compound_classes.csv` and `fig06_diversity_summary.csv` |
+| 7 | [Multiobjective trade-offs](fig07_multiobjective.pdf) | Release `source_tables/figure08_scenario_{metrics,rankings,pareto}_v2.csv`. Panel D shows S1 Top-5 frequency |
 
-Verified standalone captions for Figures 1/6 were not recovered;
-their captions require the external manuscript. S1-S4 captions follow the supplied
-manuscript/support text and are consolidated in `figure_captions.md`.
-The selected multiobjective comparison is Figure 7 (formerly Figure 8).
+## Supplementary figures
 
-Figure 7 retains the Art Nouveau hybrid v2 scientific content and layout, with
-Ebrima Regular typography matching Figure 1. The pre-typography v2 archive remains
-unchanged; text-only export checks preserve all numbers, data vectors and images.
-A contains five metrics; B is the S1 scatter with atomic-content marker size and
-S1 Pareto outlines; C is the S1 rank distribution; D is S1 Top-5 frequency.
-S2/S3 and alternative criteria are in the
-[Supporting Information map](../supporting_information/README.md).
-`scripts/analysis/build_paper_figure08.py` retains the historical presence-based
-analysis and exports exploratory artifacts only under `reproduced/figure8/`.
+S1–S4 retain their established numbers. S5–S12 are the proposed numbers for the
+physical screening supplements, pending the author's check of first-citation
+order. These figures and the existing [Supporting Information tables](../supporting_information/README.md)
+use separate numbering.
 
-See [reproduction instructions](../../docs/figures/README.md). Figure 4 retains
-the updated coauthor PDF's plotted values without recalculation. Its native
-Matplotlib renderer adds Figure 3-style panel subtitles and exports PNG/PDF/SVG;
-the frozen DFT summary and confidence intervals are reused unchanged.
-The previous Figure 4 is preserved as
-`legacy/fig04_magnetic_reference_dft_before_coauthor_update.pdf`.
-The ten-set descriptor-space PDF is now S1; PCA loadings are archived as
-`legacy/supp00_pca_loadings.pdf`. Restored S2 contains eight sets, including
-three adaptation comparisons. These renames preserve the original PDF bytes.
-The ten-set Figure 6 still uses the documented palette-preview entry point;
-the historical eight-set implementation is retained.
-The current typography pass increases fonts by 0.5 pt and gives Figure 6 C/D
-an internal label gutter with display limits 0–124; its percentages and counts
-remain unchanged. See `reproduced/figure_layout_polish_audit.md` for checks.
+| Figure | Selected PDF | Frozen numerical inputs and provenance |
+|---|---|---|
+| S1 | [Ten-set descriptor space](supp01_descriptor_space_ten_sets.pdf) | Release `supplementary_1_preview/{composition,magnetic_geometry}_scores.csv` and saved composition centroids |
+| S2 | [Eight-set descriptor space](supp02_descriptor_space.pdf) | Historical [descriptor-space artwork](legacy/descriptor_space_pca.pdf). The original scores and plotting script were unavailable, so the historical PDF is retained |
+| S3 | [Reference-space validation](supp03_reference_space_validation.pdf) | [Four-class counts](../../tables/figure_sources/figure4/reference_confusion_counts.csv), 8,000 references |
+| S4 | [Magnetic-branch agreement](supp04_magnetic_branch_agreement.pdf) | [Three-branch counts](../../tables/figure_sources/figure4/branch_confusion_counts.csv), 6,000 magnetic references |
+| S5 | [Signed hull, full range](supp_figure5_full_range.pdf) | Release Figure 5 plot points, signed hull distance |
+| S6 | [Strict screening, near hull](supp_strict_screening_zoom.pdf) | Release Figure 5 plot points and `candidate_characterization/strict_zoom_window_counts.csv` |
+| S7 | [Strict screening, full range](supp_strict_screening.pdf) | Release Figure 5 plot points and `candidate_characterization/strict_qualified_candidates.csv` |
+| S8 | [Evaluator comparison, near hull](supp_evaluator_near_hull.pdf) | Release `source_tables/evaluator_*.csv`. Primary supplementary evaluator comparison |
+| S9 | [Evaluator comparison, full range](supp_evaluator_full_range.pdf) | Same evaluated pairs and denominators as S8 |
+| S10 | [Magnetic moment, volume and polarization](supp_magnetization.pdf) | Release `magnetization_supplement/magnetization_cohort_summary.csv`, all 12,280 QC structures |
+| S11 | [Generator-level physical benchmark](supp_generator_physical_benchmark.pdf) | Release `generator_benchmark/` cohort summaries, quadrants, threshold grid and rankings |
+| S12 | [Illustrative cohort structures](supp_generator_structure_preview.pdf) | Release `generator_benchmark/source_structure_preview.csv` |
 
-`SHA256SUMS.txt` covers current and archived PDFs relative to this directory.
-`legacy/` keeps historical Figure 8 and hybrid versions for provenance; only
-`fig07_multiobjective.pdf` is current.
+Release-relative paths above start at
+`reproduced/physical_evaluation/publication_release/`. See the
+[reproduction instructions](../../docs/figures/README.md) for plotting entry
+points. The approved layout and its visual checks are in
+`generator_benchmark/layout_final/` under that release directory.
+
+## Checksums and historical recovery
+
+[Promotion history](promotion_history.csv) records the source preview,
+pre-promotion and selected SHA-256, and the Git commit holding each replaced PDF.
+For example, to recover the prior Figure 4 into a separate file using Git Bash:
+
+```bash
+git show fe8ad55e3f772f5c8b1ea400f0dfc00c6afb4ecd:paper/figures/fig04_magnetic_reference_dft.pdf > historical_figure4.pdf
+```
+
+Earlier historical artwork remains in `legacy/`. The
+[checksum manifest](SHA256SUMS.txt) covers selected and archived PDFs.
+Figure 1 retains its previous expected checksum pending the final author PDF.

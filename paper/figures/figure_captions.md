@@ -27,7 +27,7 @@ descriptor records.
 ## Figure 3
 
 **Figure 3. Magnetic-domain composition and local environments across ten
-structurally retained benchmark sets (12281 structures).** Each set starts
+structurally retained benchmark sets (12,280 structures).** Each set starts
 from 2000 harmonized benchmark structures; its post-QC population, not
 the raw generation count or the number of successful energy/magnetism
 predictions, defines the descriptor audit population.
@@ -58,15 +58,17 @@ separately. These elemental and geometric heuristics do not establish
 magnetic order or require successful CHGNet or DXMag predictions.
 Model-family colors are shared across Base and adapted variants;
 Base uses solid fill, and fine-tuned (FT) and Refined variants use the same
-family hue with diagonal hatching in both bars and boxes. Separate Generator
-and Version legends define these encodings. A dashed separator marks the Crys-JEPA Base
+family hue with diagonal hatching in both bars and boxes. The shared legend defines these encodings. A dashed separator marks the Crys-JEPA Base
 and Refined (Ref.) comparators. Boxes span the interquartile range with
 median lines; whiskers extend to the most extreme values within 1.5
 interquartile ranges, and outliers are not drawn.
 
 ## Figure 4
 
-**MP-only magnetic-reference screening and retrospective DFT validation.**
+**Figure 4. MP-only magnetic-reference screening and retrospective DFT comparison.**
+Panels A–C use the same archived SMACT 4.0.2 scoring protocol for all ten
+cohorts, with 18,484 scored structures after the documented periodic-QC
+exclusion. CrystalFormer FT contributes 1,999 of its 2,000 generated structures.
 (A) Fraction of scored candidates closer to a magnetic than to the NM reference,
 with reduced-formula cluster-bootstrap 95% confidence intervals.
 (B) Magnetic-reference contrast, d(NM) - d(magnetic): thin intervals indicate
@@ -86,15 +88,17 @@ this retrospective comparison is not an unbiased independent test of A-C.
 
 ## Figure S1
 
-**Fig S1. Organization of the composition/symmetry and magnetic-sublattice geometry descriptor spaces across ten generated sets.**
+**Figure S1. Organization of the composition/symmetry and magnetic-sublattice geometry descriptor spaces across ten generated sets.**
 
 ## Figure S2
 
-**Fig S2. Organization of the magnetically informed descriptor space across generated sets.**
+**Figure S2. Organization of the magnetically informed descriptor space across eight generated sets.** Panels A and B show
+the composition/symmetry and magnetic-sublattice geometry PCA scores. Panel C
+shows composition/symmetry centroid shifts for MatterGen, Con-CDVAE and Crys-JEPA.
 
 ## Figure S3
 
-**Fig S3. Validation of the magnetic reference space representation against Materials Project annotations.**
+**Figure S3. Validation of the magnetic reference space representation against Materials Project annotations.**
 (A) Row-normalized confusion matrix comparing the reference space assignments
 with the known antiferromagnetic (AFM), ferromagnetic (FM), ferrimagnetic (FiM),
 and nonmagnetic (NM) annotations for 8,000 crystal structures.
@@ -103,7 +107,7 @@ and binary balanced accuracy.
 
 ## Figure S4
 
-**Fig S4. Classification agreement among magnetic reference branches.**
+**Figure S4. Classification agreement among magnetic reference branches.**
 Row-normalized confusion matrix comparing the reference-space assignments with
 Materials Project AFM, FM, and FiM annotations when classification is restricted
 to the three magnetic reference branches. The overall three-class agreement was
@@ -112,24 +116,16 @@ a different magnetic reference category.
 
 ## Figure 5
 
-**Figure 5. Predicted energy-magnetism landscape across ten structurally
-retained benchmark cohorts.** (A) Multicolor scatter of paired CHGNet
-total-energy and DXMag moment predictions, with one color per generator.
-There are 12,277 finite pairs from 12,281 QC-retained structures; four rows
-without finite pairs are excluded. The full-width A panel is followed by
-MatterGen, Con-CDVAE and CrystalFormer in B-D and CrystaLLM and Crys-JEPA
-in E-F. Circles show Base predictions and triangles show fine-tuned predictions
-(Refined for Crys-JEPA). Open diamonds mark Base population medians and filled
-diamonds mark adapted population medians. Arrows point from Base to adapted
-group medians, not along matched-sample trajectories. All finite pairs are
-passed to the scatter artists, without subsampling. The historical common
-display window is restored: each axis spans its pooled 0.5th to 99.5th
-percentiles, padded by 6% of that energy span and 8% of that moment span.
-Extreme points outside the window are not visible; medians use the full
-finite populations. Energies are CHGNet-predicted total energies in
-eV/atom, not formation energies or convex-hull stability. DXMag moments in
-mu_B/f.u. are composition-based predictions and do not identify magnetic ground
-states.
+**Figure 5. Predicted energy above hull and magnetic polarization.** A shows the 11,210 candidates with complete Mode B estimates. B–F show the five generators. The nonnegative screening distance is max(0, signed reference hull distance). The vertical guide marks 100 meV/atom and the horizontal guide marks 0.5 T. I, in green, is the target region at energy ≤100 meV/atom and polarization ≥0.5 T. II, in ochre, has high polarization and higher energy. III, in blue, has low polarization and low energy. IV, in grey, has low polarization and higher energy. The hull axis uses a base-10 symmetric log scale with a linear threshold of 50 meV/atom. Circles show Base and triangles show FT or Refined. Open and filled diamonds show cohort medians, respectively. Arrows run from Base to FT or Refined medians. Medians use all complete cases. The main window leaves 931 observations outside the plot, including 655 outside only the energy range, 214 outside only the polarization range, and 62 outside both.
+
+## Figure 6
+
+**Figure 6. Compound classes and chemical diversity after structural QC.**
+(A) Percentages within each of the ten corrected QC cohorts by compound
+class. (B) Fine-tuned or Refined minus Base differences, in percentage
+points. (C) Unique reduced formulas. (D) Unique reduced-formula and space
+group pairs. The bar labels give the percentage and the unique count
+divided by the corresponding cohort's QC-retained count.
 
 ## Figure 7
 
@@ -158,3 +154,44 @@ ablation are documented in the Supporting Information. Ranking frequencies
 describe sensitivity to the selected objectives and weights, not probabilities
 of intrinsic superiority. These chemical proxies do not establish magnetic
 order, moments or functional performance.
+
+## Figure S5
+
+**Figure S5. Signed hull distances across the full range.** The figure shows all 11,210 candidates with complete Mode B estimates, including extreme and negative predictions. The vertical guides mark zero and 100 meV/atom. The horizontal guide marks 0.5 T. The signed hull axis uses a base-10 symmetric log scale with a linear threshold of 25 meV/atom. The earlier 50 meV/atom version is archived alongside this figure.
+
+## Figure S6
+
+**Figure S6. Strict physical screening near the hull.** The window spans 0–100 meV/atom and 0–3 T. A shows the pooled candidates and B–F show the generators. The green target region requires screening energy ≤25 meV/atom and polarization strictly >1.5 T. II–IV use the same interpretation and colors as in Figure 5. Out of 11,210 complete candidates, 4,323 are visible and 6,887 lie outside the window. Of these, 6,381 exceed only the energy limit, 175 fall outside only the polarization range, and 331 fall outside both ranges. There are 230 predictions below 0 T and 276 above 3 T across the full population. Thirty-eight of the 87 strict qualifiers lie outside the window, all above 3 T. The plotting limits do not filter the candidate table. Circles and triangles show Base and FT or Refined. Open and filled diamonds show full-cohort medians where visible, and the arrows show median shifts. The full-range companion displays the complete distribution.
+
+## Figure S7
+
+**Figure S7. Strict screening across the full range.** The original full-range strict screen shows all 11,210 complete Mode B candidates using the four quadrants at 25 meV/atom and 1.5 T. The green region uses a strict polarization inequality. It has 87 members. The screening energy is nonnegative, and polarization retains its sign.
+
+## Figure S8
+
+**Figure S8. Comparison of thermodynamic evaluators near the hull.** (A) Paired signed
+hull distances in the near-hull window. (B) Mode B minus Mode A versus the
+mean of the two, with the pooled median difference marked by a dashed line.
+Both density panels use the same color normalization and the same denominator
+of 11,210 paired candidates. (C) Among candidates that pass at least one mode at each
+energy threshold, the numbers at 25, 50 and 100 meV/atom are 1,878, 2,981 and
+4,527. (D) Coverage is measured against each cohort's structural-QC population.
+
+## Figure S9
+
+**Figure S9. Full-range comparison of thermodynamic evaluators.** Panel A shows
+signed Mode A and Mode B hull distances on symmetric log axes, including
+negative values. Panels B–D use the same paired comparison, thresholds and
+coverage definitions as Figure S8.
+
+## Figure S10
+
+**Figure S10. Magnetic moment, volume and predicted polarization after structural QC.** A shows the signed DXMag magnetic moment per formula unit. B shows the volume per formula unit. C shows the signed predicted polarization, μ₀M. The figure includes all 12,280 structures in the ten QC cohorts, regardless of hull coverage. Diamonds show medians. Open diamonds mark Base, and filled diamonds mark FT or Refined. Thick lines span the 25th to 75th percentiles. Thin lines span the 5th to 95th percentiles. A and C use symmetric logarithmic axes with a linear region within ±1 μB/f.u. and ±0.1 T, respectively. B uses a logarithmic axis. The source table retains values outside the plotted percentile intervals.
+
+## Figure S11
+
+**Figure S11. Generator-level physical benchmark.** A compares the four primary screening quadrants in the complete Mode B cases. I meets both limits, II meets only the polarization limit, III meets only the energy limit and IV meets neither. B shows confirmed candidates per 2,000 generated structures. The lighter bars use primary screening and the darker bars use strict screening. Hatching marks Base. C shows the archived energy-threshold sweep at J ≥0.5 T. Dashed lines are Base and solid lines are FT or Refined. D compares ranks under the original primary and strict screens and their diagnostic variants. E ≥0 means that the signed hull distance is nonnegative. Equal counts have the same competition rank.
+
+## Figure S12
+
+**Figure S12. Illustrative cells from the saved generation sets.** One compound per cohort is selected if it passes the primary screen, has polarization ≤3 T and a nonnegative signed Mode B estimate, and has no recorded diagnostic physical flag. Selection uses the shortest distance to the middle of the eligible cohort's energy and polarization percentile ranks, with canonical ID as the tie-breaker. Each view shows the saved cell and atomic sites. Cohorts without an eligible compound are marked on the preview. The views illustrate the benchmark population.

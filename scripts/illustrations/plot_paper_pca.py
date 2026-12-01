@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
-from mvpipeline.analysis.typography import prepare_figure_typography
+from mvpipeline.analysis.typography import apply_ebrima_typography, prepare_figure_typography
 
 from mvpipeline.analysis.projections_v2 import (
     COMPOSITION_SYMMETRY_PCA_FEATURES,
@@ -19,6 +19,7 @@ from mvpipeline.analysis.projections_v2 import (
 parser = argparse.ArgumentParser(description="Draw the ten-cohort descriptor-space PCA figure")
 parser.add_argument("--output-dir", type=Path)
 parser.add_argument("--release-qc-manifest", type=Path)
+parser.add_argument("--frozen-preview", type=Path, help="Render saved release scores and centroids")
 args = parser.parse_args()
 ROOT = args.output_dir or (
     args.release_qc_manifest.parent / "supplementary_1_preview" if args.release_qc_manifest
@@ -56,6 +57,98 @@ FEATURES = list(dict.fromkeys(
     MAGNETIC_GEOMETRY_PCA_FEATURES
 ))
 KEEP = ["analysis_cohort", "sample_uid"] + FEATURES
+
+def render_descriptor_figure(results, centroids, output, metadata, *, publication_layout=False):
+    colors = dict(zip(ORDER, plt.get_cmap("tab10").colors))
+
+    fig = plt.figure(figsize=(16, 12.25 if publication_layout else 11), layout="constrained")
+    if publication_layout:
+        apply_ebrima_typography()
+        fig.get_layout_engine().set(w_pad=.13, h_pad=.12, hspace=.045)
+        gs = fig.add_gridspec(4, 10, height_ratios=[.16, 1.2, .85, .85])
+        legend_ax = fig.add_subplot(gs[0, :])
+        legend_ax.axis("off")
+    else:
+        gs = fig.add_gridspec(3, 10, height_ratios=[1.2, .85, .85])
+    first_row = int(publication_layout)
+
+    for position, (name, title) in enumerate((
+        ("composition", "Composition and symmetry"),
+        ("magnetic_geometry", "Magnetic-sublattice geometry"),
+    )):
+        ax = fig.add_subplot(gs[first_row, position*5:(position+1)*5])
+        scores, ratios = results[name]
+        for cohort, label in zip(ORDER, LABELS):
+            points = scores[scores.analysis_cohort == cohort]
+            ax.scatter(
+                points.PC1, points.PC2,
+                s=2, alpha=0.24,
+                color=colors[cohort], label=label,
+                rasterized=True,
+            )
+        ax.set_title(title)
+        ax.set_xlabel(f"PC1 ({ratios[0]*100:.1f}%)")
+        ax.set_ylabel(f"PC2 ({ratios[1]*100:.1f}%)")
+        if position == 0:
+            if publication_layout:
+                handles, labels = ax.get_legend_handles_labels()
+                fig.axes[0].legend(handles, labels, fontsize=12.8, ncol=5, loc="center",
+                                   markerscale=3, frameon=False, handletextpad=.45,
+                                   columnspacing=1.35)
+            else:
+                ax.legend(fontsize=7, ncol=2, loc="best", markerscale=3)
+
+    scores = results["composition"][0]
+
+    for i, (base, adapted, title) in enumerate(PAIRS):
+        row = first_row + 1 + (i // 3)
+        col = (i % 3) * 3
+        if i == 4:
+            col = 3
+        ax = fig.add_subplot(gs[row, col:col+3])
+        ax.scatter(
+            scores.PC1, scores.PC2, s=0.6,
+            alpha=0.025, color="gray", rasterized=True,
+        )
+        p = centroids.loc[base]
+        q = centroids.loc[adapted]
+        ax.scatter([p.PC1, q.PC1], [p.PC2, q.PC2],
+                   c=[colors[base], colors[adapted]], s=55, zorder=3)
+        ax.annotate(
+            "", xy=(q.PC1, q.PC2), xytext=(p.PC1, p.PC2),
+            arrowprops=dict(arrowstyle="->", lw=1.7, color="black"),
+        )
+        ax.set_title(title, fontsize=10)
+        ax.set_xlabel("PC1")
+        ax.set_ylabel("PC2")
+        if publication_layout:
+            ax.set_xticks(np.arange(-4, 9, 2))
+
+    if publication_layout:
+        for ax in fig.axes[1:]:
+            ax.tick_params(labelsize=12, pad=5)
+            ax.xaxis.label.set_size(14)
+            ax.yaxis.label.set_size(14)
+            ax.title.set_size(16.5)
+        fig.suptitle("Descriptor space PCA and cohort centroid shifts", fontsize=18)
+    else:
+        fig.suptitle("Descriptor-space PCA and cohort-centroid shifts", fontsize=15)
+        prepare_figure_typography(fig)
+    fig.savefig(output, dpi=450 if publication_layout else 180,
+                bbox_inches=None if publication_layout else "tight", metadata=metadata)
+    if not publication_layout:
+        fig.savefig(output.with_suffix(".png"), dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+if args.frozen_preview:
+    files = args.frozen_preview
+    audit = json.loads((files / "pca_audit.json").read_text(encoding="utf-8"))
+    results = {name: (pd.read_csv(files / f"{name}_scores.csv"), value["explained_variance_ratio"])
+               for name, value in audit["spaces"].items()}
+    centroids = pd.read_csv(files / "composition_centroids.csv", index_col="analysis_cohort")
+    render_descriptor_figure(results, centroids, ROOT / "supp01_descriptor_space_ten_sets_preview.pdf",
+                             {"CreationDate": None, "ModDate": None}, publication_layout=True)
+    raise SystemExit(0)
 
 frames = [pd.read_csv(OLD, usecols=lambda x: x in KEEP)]
 
@@ -158,65 +251,15 @@ for name, feature_names in (
     print(f"\n{name}: included={valid.sum()}, excluded={excluded}")
     print("Explained variance:", pca.explained_variance_ratio_)
 
-colors = dict(zip(ORDER, plt.get_cmap("tab10").colors))
-
-fig = plt.figure(figsize=(16, 11), layout="constrained")
-gs = fig.add_gridspec(3, 10, height_ratios=[1.2, 0.85, 0.85])
-
-for position, (name, title) in enumerate((
-    ("composition", "Composition and symmetry"),
-    ("magnetic_geometry", "Magnetic-sublattice geometry"),
-)):
-    ax = fig.add_subplot(gs[0, position*5:(position+1)*5])
-    scores, _, pca = results[name]
-    for cohort, label in zip(ORDER, LABELS):
-        points = scores[scores.analysis_cohort == cohort]
-        ax.scatter(
-            points.PC1, points.PC2,
-            s=2, alpha=0.24,
-            color=colors[cohort], label=label,
-            rasterized=True,
-        )
-    ax.set_title(title)
-    ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]*100:.1f}%)")
-    ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]*100:.1f}%)")
-    if position == 0:
-        ax.legend(fontsize=7, ncol=2, loc="best", markerscale=3)
-
 scores = results["composition"][0]
 centroids = scores.groupby("analysis_cohort")[["PC1", "PC2"]].mean()
 if args.release_qc_manifest:
     centroids.to_csv(ROOT / "composition_centroids.csv", lineterminator="\n")
-
-for i, (base, adapted, title) in enumerate(PAIRS):
-    row = 1 + (i // 3)
-    col = (i % 3) * 3
-    if i == 4:
-        col = 3
-    ax = fig.add_subplot(gs[row, col:col+3])
-    ax.scatter(
-        scores.PC1, scores.PC2, s=0.6,
-        alpha=0.025, color="gray", rasterized=True,
-    )
-    p = centroids.loc[base]
-    q = centroids.loc[adapted]
-    ax.scatter([p.PC1, q.PC1], [p.PC2, q.PC2],
-               c=[colors[base], colors[adapted]], s=55, zorder=3)
-    ax.annotate(
-        "", xy=(q.PC1, q.PC2), xytext=(p.PC1, p.PC2),
-        arrowprops=dict(arrowstyle="->", lw=1.7, color="black"),
-    )
-    ax.set_title(title, fontsize=10)
-    ax.set_xlabel("PC1")
-    ax.set_ylabel("PC2")
-
-fig.suptitle("Descriptor-space PCA and cohort-centroid shifts", fontsize=15)
-prepare_figure_typography(fig)
 basename = "supp01_descriptor_space_ten_sets_preview" if args.release_qc_manifest else "supp02_descriptor_space"
 pdf_metadata = {"CreationDate": None, "ModDate": None} if args.release_qc_manifest else None
-fig.savefig(ROOT / f"{basename}.pdf", bbox_inches="tight", metadata=pdf_metadata)
-fig.savefig(ROOT / f"{basename}.png", dpi=180, bbox_inches="tight")
-plt.close(fig)
+render_descriptor_figure({name: (scores, pca.explained_variance_ratio_)
+                          for name, (scores, _, pca) in results.items()},
+                         centroids, ROOT / f"{basename}.pdf", pdf_metadata)
 
 fig, axes = plt.subplots(2, 2, figsize=(14, 11), layout="constrained")
 for row, (name, title) in enumerate((

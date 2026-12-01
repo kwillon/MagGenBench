@@ -1,6 +1,11 @@
 # Figure 4 and supplementary figures: current sources
 
-## Current Figure 4 panel-title renderer
+The canonical Figure 4 now uses the [unified release archive protocol](figure4_release_reconciliation.md)
+for all cohorts in A–C and the same frozen DFT table in D. The selected
+historical-artwork reproduction below remains available for comparison.
+The [promotion map](../../paper/figures/promotion_history.csv) records the historical and installed digests.
+
+## Historical artwork reproduction
 
 Figure 4 is now generated natively by Matplotlib in
 `scripts/analysis/plot_figure4_publication.py` (`combined_figure`, `add_letter`).
