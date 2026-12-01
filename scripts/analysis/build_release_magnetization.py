@@ -125,6 +125,25 @@ def adaptation_summary(data):
     return pd.DataFrame(rows)
 
 
+def _plot_intervals(ax, rows, scale, linear, ticks):
+    for y, row in enumerate(rows.itertuples(index=False)):
+        color = GENERATOR_COLORS[row.generator]
+        ax.hlines(y, row.p05, row.p95, color=color, lw=1.25)
+        ax.hlines(y, row.p25, row.p75, color=color, lw=5)
+        ax.scatter(row.median, y, s=29, marker="D", zorder=3, edgecolor=color,
+                   facecolor="white" if row.analysis_state in BASE_STATES else color)
+    ax.set_xscale(scale, **({"linthresh": linear} if linear else {}))
+    if linear:
+        ax.axvline(0, color=".55", lw=.75)
+    lo, hi = ax.get_xlim()
+    visible = [tick for tick in ticks if lo <= tick <= hi]
+    ax.set_xticks(visible, [f"{tick:g}" for tick in visible])
+    ax.grid(axis="x", alpha=.2)
+
+
+POLARIZATION_PANEL = (POL, "Predicted magnetic polarization (T)", "symlog", .1, [0, .05, .1, .2, .5, 1, 2, 4])
+
+
 def plot_summary(summary, output, *, publication_layout=False):
     apply_publication_style()
     fig, axes = plt.subplots(1, 3, figsize=(12, 5.3), sharey=True)
@@ -135,24 +154,12 @@ def plot_summary(summary, output, *, publication_layout=False):
               for r in summary.loc[summary.metric.eq(MOMENT)].itertuples(index=False)]
     panels = ((MOMENT, "DXMag magnetic moment (μB/f.u.)", "symlog", 1, [0, .5, 1, 2, 4]),
               (V_FU, "Volume per formula unit (Å³/f.u.)", "log", None, [10, 25, 50, 100, 250]),
-              (POL, "Predicted magnetic polarization (T)", "symlog", .1, [0, .05, .1, .2, .5, 1, 2, 4]))
+              POLARIZATION_PANEL)
     for ax, letter, (metric, xlabel, scale, linear, ticks) in zip(axes, "ABC", panels, strict=True):
         rows = summary.loc[summary.metric.eq(metric)].reset_index(drop=True)
-        for y, r in enumerate(rows.itertuples(index=False)):
-            color = GENERATOR_COLORS[r.generator]
-            ax.hlines(y, r.p05, r.p95, color=color, lw=1.25)
-            ax.hlines(y, r.p25, r.p75, color=color, lw=5)
-            ax.scatter(r.median, y, s=29, marker="D", zorder=3, edgecolor=color,
-                       facecolor="white" if r.analysis_state in BASE_STATES else color)
-        ax.set_xscale(scale, **({"linthresh": linear} if linear else {}))
-        if linear:
-            ax.axvline(0, color=".55", lw=.75)
-        lo, hi = ax.get_xlim()
-        visible = [tick for tick in ticks if lo <= tick <= hi]
-        ax.set_xticks(visible, [f"{tick:g}" for tick in visible])
+        _plot_intervals(ax, rows, scale, linear, ticks)
         ax.set_xlabel(xlabel, labelpad=8 if publication_layout else None)
         ax.set_title(letter, loc="left")
-        ax.grid(axis="x", alpha=.2)
     axes[0].set_yticks(range(len(labels)), labels)
     axes[0].invert_yaxis()
     for ax in axes:
@@ -166,6 +173,33 @@ def plot_summary(summary, output, *, publication_layout=False):
             ax._left_title.set_size(18.5)
     fig.savefig(output / "magnetization_supplement.pdf", metadata={"CreationDate": None, "ModDate": None})
     fig.savefig(output / "magnetization_supplement.png", dpi=300)
+    plt.close(fig)
+
+
+def plot_polarization(summary, output):
+    """Render the saved polarization panel for the complete structural-QC population."""
+    metric, xlabel, scale, linear, ticks = POLARIZATION_PANEL
+    rows = summary.loc[summary.metric.eq(metric)].reset_index(drop=True)
+    apply_publication_style()
+    fig, ax = plt.subplots(figsize=(7, 5.3))
+    fig.subplots_adjust(left=.30, right=.97, bottom=.13, top=.91)
+    _plot_intervals(ax, rows, scale, linear, ticks)
+    ax.axvline(.5, color=".35", ls="--", lw=1, zorder=1.5)
+    guide = ax.annotate("J = 0.5 T", (.5, 1), xycoords=ax.get_xaxis_transform(),
+                        xytext=(0, 7), textcoords="offset points", ha="center", va="bottom")
+    ax.set_yticks(range(len(rows)), [
+        f"{r.generator} {state_label(r.analysis_state)}\n(n={r.n_candidates:,})"
+        for r in rows.itertuples(index=False)
+    ])
+    ax.invert_yaxis()
+    ax.set_xlabel(xlabel, labelpad=8)
+    prepare_figure_typography(fig)
+    ax.tick_params(axis="x", labelsize=12, pad=5)
+    ax.tick_params(axis="y", labelsize=12.5, pad=9, length=0)
+    ax.xaxis.label.set_size(13)
+    guide.set_size(12)
+    fig.savefig(output / "magnetic_polarization.pdf", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(output / "magnetic_polarization.png", dpi=450)
     plt.close(fig)
 
 

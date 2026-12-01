@@ -18,8 +18,8 @@ records their approved source and SHA-256. Here, `release/` denotes
 | S2 | `paper/figures/legacy/descriptor_space_pca.pdf` | Retained eight-cohort artwork. The historical rendering inputs are unavailable |
 | S3–S4 | `tables/figure_sources/figure4/{reference,branch}_confusion_counts.csv` and prior typography artwork | `scripts/analysis/build_figure4_supp_publication.py` for historical exports. The final package carries the approved S3–S4 PDFs from the typography pass |
 | S8–S9 | `release/source_tables/evaluator_*.csv` | Publication renderer with `--figures supp_evaluator_near_hull supp_evaluator_full_range` |
-| S10 | `release/magnetization_supplement/magnetization_cohort_summary.csv` | Publication renderer with `--figures supp_magnetization` |
-| S11 | `release/generator_benchmark/` cohort summary, quadrants, threshold grid and rankings | Publication renderer with `--figures supp_generator_physical_benchmark` |
+| [S10, predicted magnetic polarization](../paper/figures/supp_magnetic_polarization.pdf) | `release/magnetization_supplement/magnetization_cohort_summary.csv` | Supervisor revision renderer with `--figure polarization` |
+| [Generator-level physical benchmark](../paper/figures/generator_physical_benchmark.pdf), proposed main text | `release/generator_benchmark/` cohort summary, quadrants, threshold grid and rankings | Supervisor revision renderer with `--figure benchmark` |
 | S12 | `release/generator_benchmark/source_structure_preview.csv` and the selected CIFs | `scripts/analysis/build_generator_structure_preview.py`. The final package carries its approved typography PDF |
 
 Run from the checkout root with the installed project and Ebrima Regular. The
@@ -30,12 +30,16 @@ Its output path is separate from the canonical publication directory.
 .venv/Scripts/python.exe scripts/validation/verify_publication.py
 .venv/Scripts/python.exe scripts/publication/render_figures.py --output reproduced/validation/publication_layout_recheck
 .venv/Scripts/python.exe scripts/publication/render_figures.py --output reproduced/validation/figure4_recheck --figures figure4
+.venv/Scripts/python.exe scripts/publication/render_supervisor_revision.py --output reproduced/validation/supervisor_recheck
 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests
 ```
 
 The approved package under `release/generator_benchmark/layout_final/`
 retains its checksum manifest, PNGs, print proofs and historical promotion
-paths. The verifier resolves selected PDF paths to `paper/figures/`.
+paths. The verifier resolves selected PDF paths to `paper/figures/` and
+checks the two superseded layout PDFs against the Git paths in the promotion
+history. The saved three-panel magnetic diagnostic is under
+`release/magnetization_supplement/`.
 New renders record their effective PDF in `render_checks.csv`. This points
 to the canonical PDF when the rendered bytes match and to the fresh output
 for a distinct candidate preview. The [repository architecture](../ARCHITECTURE.md#artifact-and-provenance-boundaries)

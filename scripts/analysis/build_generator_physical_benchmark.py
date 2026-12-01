@@ -174,7 +174,7 @@ def build_tables(data, budget, archived, audit):
     return summary, pd.DataFrame(comparisons), pd.concat(rankings, ignore_index=True), scenario, quadrant, grid
 
 
-def plot(summary, quadrant, grid, rankings, output, *, publication_layout=False):
+def plot(summary, quadrant, grid, rankings, output, *, publication_layout=False, supervisor_revision=False):
     apply_ebrima_typography()
     plt.rcParams.update({"font.size": 13, "axes.labelsize": 15, "axes.titlesize": 17,
                          "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12})
@@ -195,12 +195,13 @@ def plot(summary, quadrant, grid, rankings, output, *, publication_layout=False)
     a.set(xlim=(0, 100), xlabel="Complete Mode B candidates (%)")
     a.set_title("A  Population by quadrant", loc="left", pad=29)
     for i, row in enumerate(summary.itertuples(index=False)):
-        hatch = "//" if i % 2 == 0 else None
+        hatch = "//" if row.cohort_label.endswith(" Base") else None
         color = colors[i]
+        edge = "white" if supervisor_revision and hatch else color
         b.barh(i-.16, 100*row.primary_qualified_per_generated, height=.28,
-               edgecolor=color, color=color, hatch=hatch, alpha=.68)
+               edgecolor=edge, color=color, hatch=hatch, alpha=.68)
         b.barh(i+.16, 100*row.strict_qualified_per_generated, height=.28,
-               edgecolor=color, color=color, hatch=hatch)
+               edgecolor=edge, color=color, hatch=hatch)
     from matplotlib.patches import Patch
     b.legend(handles=[Patch(color=".50", alpha=.68, label="Primary"), Patch(color=".25", label="Strict")],
              ncols=2, loc="lower right", frameon=False)
@@ -241,6 +242,25 @@ def plot(summary, quadrant, grid, rankings, output, *, publication_layout=False)
     d.tick_params(length=0)
     d.set_yticks(y, labels)
     d.set_title("D  Rank by generated-normalized yield", loc="left")
+    if supervisor_revision:
+        yield_label = "Generated structures meeting both criteria (%)"
+        a.set_xlabel("Fraction of evaluated structures (%)")
+        b.set_xlabel(yield_label)
+        c.set_ylabel("Generated structures\nmeeting both criteria (%)")
+        a.set_title("A  Distribution across property regions", loc="left", pad=29)
+        b.set_title("B  Physical screening yield", loc="left")
+        c.set_title("C  Screening yield vs energy threshold\nJ ≥ 0.5 T", loc="left")
+        d.set_title("D  Generator ranking by screening yield", loc="left")
+        b.legend(handles=[
+            Patch(color=".50", alpha=.68, label="Standard"),
+            Patch(color=".25", label="High magnetization"),
+            Patch(facecolor=".50", edgecolor="white", hatch="//", label="Base"),
+        ], ncols=3, loc="lower right", frameon=False, handlelength=1.05,
+                 columnspacing=.7, handletextpad=.45)
+        d.set_xticks(np.arange(len(ticks)), (
+            "Std.", "High", "Std.\nJ ≤ 3 T", "High\nJ ≤ 3 T",
+            "Std.\nExclude\nnegative\nΔE", "High\nExclude\nnegative\nΔE",
+        ))
     if publication_layout:
         for ax in axes.flat:
             ax.tick_params(axis="y", pad=6)
@@ -250,8 +270,9 @@ def plot(summary, quadrant, grid, rankings, output, *, publication_layout=False)
             title.set_text(label[:1])
             title.set_size(18.5)
             ax.set_title(label[1:].strip(), fontsize=16.5, pad=29 if ax is a else 6)
-    fig.savefig(output / "supp_generator_physical_benchmark.pdf", metadata={"CreationDate": None, "ModDate": None})
-    fig.savefig(output / "supp_generator_physical_benchmark.png", dpi=450)
+    stem = "generator_physical_benchmark" if supervisor_revision else "supp_generator_physical_benchmark"
+    fig.savefig(output / f"{stem}.pdf", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(output / f"{stem}.png", dpi=450)
     plt.close(fig)
 
 

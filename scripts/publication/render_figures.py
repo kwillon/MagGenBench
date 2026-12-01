@@ -20,9 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 from build_generator_publication_typography import FINAL, SOURCES
 from build_publication_typography_previews import FIGURES, PAPER, RELEASE
 from plot_figure4_publication import combined_figure
-from build_generator_physical_benchmark import plot as plot_benchmark
 from build_paper_multiobjective_figure import main as plot_multiobjective
-from build_release_magnetization import plot_summary
 from plot_final_figure5_polish import evaluator, figure5, style
 from render_release_figure6 import (
     NEW_SOURCES, OLD_DIVERSITY, historical_figure6, polish_figure6_bar_layout, render_top,
@@ -155,17 +153,17 @@ def render_native(temp, selected):
         subprocess.run([sys.executable, str(ILLUSTRATIONS / "plot_paper_pca.py"),
                         "--frozen-preview", str(PCA), "--output-dir", str(temp)], check=True)
         shutil.copyfile(temp / "supp01_descriptor_space_ten_sets_preview.pdf", OUT / "supp01.pdf")
-    if "supp_magnetization" in selected:
-        plot_summary(pd.read_csv(MAGNETIZATION / "magnetization_cohort_summary.csv"), temp,
-                     publication_layout=True)
-        shutil.copyfile(temp / "magnetization_supplement.pdf", OUT / "supp_magnetization.pdf")
-    if "supp_generator_physical_benchmark" in selected:
-        plot_benchmark(*(pd.read_csv(FINAL.parent / filename) for filename in (
-            "generator_physical_summary.csv", "source_quadrants.csv", "source_threshold_grid.csv",
-            "physical_generator_rankings.csv",
-        )), temp, publication_layout=True)
-        shutil.copyfile(temp / "supp_generator_physical_benchmark.pdf",
-                        OUT / "supp_generator_physical_benchmark.pdf")
+    supervisor_figures = {
+        "supp_generator_physical_benchmark": ("benchmark", "generator_physical_benchmark.pdf"),
+        "supp_magnetization": ("polarization", "magnetic_polarization.pdf"),
+    }
+    supervisor_keys = selected & supervisor_figures.keys()
+    if supervisor_keys:
+        renderer = Path(__file__).with_name("render_supervisor_revision.py")
+        selection = "both" if len(supervisor_keys) == 2 else supervisor_figures[next(iter(supervisor_keys))][0]
+        subprocess.run([sys.executable, str(renderer), "--figure", selection, "--output", str(temp)], check=True)
+        for key in supervisor_keys:
+            shutil.copyfile(temp / supervisor_figures[key][1], OUT / f"{key}.pdf")
     if selected & SCREENING.keys():
         points = pd.read_csv(SOURCE / "figure5_plot_points.csv")
         for key in selected & SCREENING.keys():

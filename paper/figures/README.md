@@ -12,11 +12,16 @@ publication numbers. The manuscript is maintained separately.
 | 5 | [Energy above hull and polarization](fig05_energy_magnetism.pdf) | Release `source_tables/figure5_plot_points.csv` and `figure5_display_counts.csv`. Complete Mode B, ≤100 meV/atom and ≥0.5 T |
 | 6 | [Composition and diversity](fig06_diversity_adaptation.pdf) | Release `source_tables/fig06_compound_classes.csv` and `fig06_diversity_summary.csv` |
 | 7 | [Multiobjective trade-offs](fig07_multiobjective.pdf) | Release `source_tables/figure08_scenario_{metrics,rankings,pareto}_v2.csv`. Panel D shows S1 Top-5 frequency |
+| Main text, number pending | [Generator-level physical benchmark](generator_physical_benchmark.pdf) | Release `generator_benchmark/` cohort summaries, quadrants, threshold grid and rankings |
+
+The proposed main-text pair is the four-quadrant physical landscape (Figure 5)
+and the generator-level physical benchmark.
 
 ## Supplementary figures
 
-S1–S4 retain their established numbers. S5–S12 are the proposed numbers for the
-physical screening supplements, pending the author's check of first-citation
+The full-range signed landscape (S5) and standalone polarization (S10) are
+proposed for Supplementary Information. S11 was the benchmark's previous
+supplementary slot. All other slots retain their labels pending first-citation
 order. These figures use numbering separate from the historical Supporting
 Information tables. Those tables and their citation order are available in
 commit `cc20a46f` at `paper/supporting_information/`.
@@ -32,8 +37,7 @@ commit `cc20a46f` at `paper/supporting_information/`.
 | S7 | [Strict screening, full range](supp_strict_screening.pdf) | Release Figure 5 plot points and `candidate_characterization/strict_qualified_candidates.csv` |
 | S8 | [Evaluator comparison, near hull](supp_evaluator_near_hull.pdf) | Release `source_tables/evaluator_*.csv`. Primary supplementary evaluator comparison |
 | S9 | [Evaluator comparison, full range](supp_evaluator_full_range.pdf) | Same evaluated pairs and denominators as S8 |
-| S10 | [Magnetic moment, volume and polarization](supp_magnetization.pdf) | Release `magnetization_supplement/magnetization_cohort_summary.csv`, all 12,280 QC structures |
-| S11 | [Generator-level physical benchmark](supp_generator_physical_benchmark.pdf) | Release `generator_benchmark/` cohort summaries, quadrants, threshold grid and rankings |
+| S10 | [Predicted magnetic polarization](supp_magnetic_polarization.pdf) | Release `magnetization_supplement/magnetization_cohort_summary.csv`, all 12,280 QC structures |
 | S12 | [Illustrative cohort structures](supp_generator_structure_preview.pdf) | Release `generator_benchmark/source_structure_preview.csv` |
 
 Release-relative paths above start at
@@ -45,12 +49,17 @@ points. The approved layout and its visual checks are in
 ## Checksums and historical recovery
 
 [Promotion history](promotion_history.csv) records the source preview,
-pre-promotion and selected SHA-256, and the Git commit holding each replaced PDF.
+pre-promotion and selected SHA-256, and the Git commit and path holding each replaced PDF.
 For example, to recover the prior Figure 4 into a separate file using Git Bash:
 
 ```bash
 git show fe8ad55e3f772f5c8b1ea400f0dfc00c6afb4ecd:paper/figures/fig04_magnetic_reference_dft.pdf > historical_figure4.pdf
+git show 96457a21:paper/figures/supp_generator_physical_benchmark.pdf > historical_benchmark.pdf
+git show 96457a21:paper/figures/supp_magnetization.pdf > historical_magnetization_decomposition.pdf
 ```
+
+The three-panel magnetization diagnostic is also available in the release at
+`magnetization_supplement/magnetization_supplement.pdf`.
 
 Earlier historical artwork remains in `legacy/`. The
 [checksum manifest](SHA256SUMS.txt) covers selected and archived PDFs.

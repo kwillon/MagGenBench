@@ -40,11 +40,11 @@ There were 276 predictions above 3 T, 118 above 5 T and four above 10 T. Crystal
 
 DXMag is composition-based. The conversion uses the generated cell volume, so a compressed geometry can inflate M and μ₀M even after structural QC. Changes in volume per formula unit also reflect differences in the formulas sampled. The mean decomposition describes independent Base and FT or Refined cohorts and does not establish causal effects. Small cohorts, especially CrystaLLM Base, have fewer candidates. Thermodynamic coverage does not enter this analysis. The magnetic quantities are predictions for generated structures. Experimental saturation magnetization was not measured.
 
-## Supplementary figure caption
+## Three-panel diagnostic caption
 
 **Magnetic moment, volume and predicted polarization after structural QC.** A shows the signed DXMag magnetic moment per formula unit. B shows the volume per formula unit. C shows the signed predicted polarization, μ₀M. The figure includes all 12,280 structures in the ten QC cohorts, regardless of hull coverage. Diamonds show medians. Open diamonds mark Base, and filled diamonds mark FT or Refined. Thick lines span the 25th to 75th percentiles. Thin lines span the 5th to 95th percentiles. A and C use symmetric logarithmic axes with a linear region within ±1 μB/f.u. and ±0.1 T, respectively. B uses a logarithmic axis. The source table retains values outside the plotted percentile intervals.
 
-[Canonical PDF](../paper/figures/supp_magnetization.pdf) · [450 dpi PNG](../reproduced/physical_evaluation/publication_release/generator_benchmark/layout_final/supp_magnetization.png)
+[Diagnostic PDF](../reproduced/physical_evaluation/publication_release/magnetization_supplement/magnetization_supplement.pdf) · [Original 450 dpi PNG](../reproduced/physical_evaluation/publication_release/generator_benchmark/layout_final/supp_magnetization.png) · [Canonical standalone polarization PDF](../paper/figures/supp_magnetic_polarization.pdf)
 
 ```powershell
 .venv/Scripts/python.exe scripts/analysis/build_release_magnetization.py

@@ -39,7 +39,9 @@ Incomplete reference pools can affect comparisons, and complete-case energy dist
 
 ## Supplementary figure captions
 
-**Generator-level physical benchmark.** A compares the four primary screening quadrants in the complete Mode B cases. I meets both limits, II meets only the polarization limit, III meets only the energy limit and IV meets neither. B shows confirmed candidates per 2,000 generated structures. The lighter bars use primary screening and the darker bars use strict screening. Hatching marks Base. C shows the archived energy-threshold sweep at J ≥0.5 T. Dashed lines are Base and solid lines are FT or Refined. D compares ranks under the original primary and strict screens and their diagnostic variants. E ≥0 means that the signed hull distance is nonnegative. Equal counts have the same competition rank.
+The [approved generator-level physical benchmark](../paper/figures/generator_physical_benchmark.pdf)
+is proposed for the main text. The [publication captions](../paper/figures/figure_captions.md#generator-level-physical-benchmark)
+define the two screens, the Base hatching and the negative signed hull distance diagnostic.
 
 **Illustrative cells from the saved generation sets.** One compound per cohort is selected if it passes the primary screen, has polarization ≤3 T and a nonnegative signed Mode B estimate, and has no recorded diagnostic physical flag. Selection uses the shortest distance to the middle of the eligible cohort's energy and polarization percentile ranks, with canonical ID as the tie-breaker. Each view shows the saved cell and atomic sites. Cohorts without an eligible compound are marked on the preview. The views illustrate the benchmark population.
 

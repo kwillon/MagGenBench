@@ -186,12 +186,41 @@ coverage definitions as Figure S8.
 
 ## Figure S10
 
-**Figure S10. Magnetic moment, volume and predicted polarization after structural QC.** A shows the signed DXMag magnetic moment per formula unit. B shows the volume per formula unit. C shows the signed predicted polarization, μ₀M. The figure includes all 12,280 structures in the ten QC cohorts, regardless of hull coverage. Diamonds show medians. Open diamonds mark Base, and filled diamonds mark FT or Refined. Thick lines span the 25th to 75th percentiles. Thin lines span the 5th to 95th percentiles. A and C use symmetric logarithmic axes with a linear region within ±1 μB/f.u. and ±0.1 T, respectively. B uses a logarithmic axis. The source table retains values outside the plotted percentile intervals.
-
-## Figure S11
-
-**Figure S11. Generator-level physical benchmark.** A compares the four primary screening quadrants in the complete Mode B cases. I meets both limits, II meets only the polarization limit, III meets only the energy limit and IV meets neither. B shows confirmed candidates per 2,000 generated structures. The lighter bars use primary screening and the darker bars use strict screening. Hatching marks Base. C shows the archived energy-threshold sweep at J ≥0.5 T. Dashed lines are Base and solid lines are FT or Refined. D compares ranks under the original primary and strict screens and their diagnostic variants. E ≥0 means that the signed hull distance is nonnegative. Equal counts have the same competition rank.
+**Figure S10. Predicted magnetic polarization after structural quality control.**
+The ten cohorts include all 12,280 structures that passed quality control,
+regardless of hull coverage. Diamonds show medians. Open diamonds mark Base,
+and filled diamonds mark FT or Refined. Thick lines span the 25th to 75th
+percentiles, and thin lines span the 5th to 95th percentiles. The dashed guide
+marks J = 0.5 T. The horizontal axis uses a symmetric log scale with a linear
+range from −0.1 to 0.1 T. Polarization is predicted from the DXMag moment and
+the generated cell volume.
 
 ## Figure S12
 
 **Figure S12. Illustrative cells from the saved generation sets.** One compound per cohort is selected if it passes the primary screen, has polarization ≤3 T and a nonnegative signed Mode B estimate, and has no recorded diagnostic physical flag. Selection uses the shortest distance to the middle of the eligible cohort's energy and polarization percentile ranks, with canonical ID as the tie-breaker. Each view shows the saved cell and atomic sites. Cohorts without an eligible compound are marked on the preview. The views illustrate the benchmark population.
+
+## Generator-level physical benchmark
+
+**Proposed main-text figure.** A shows the fraction of evaluated structures
+in four property regions among structures with complete CHGNet-based hull
+estimates (Mode B). Each cohort uses its own number of complete estimates.
+Region I meets both standard screening criteria. Region II meets only the
+polarization criterion, region III meets only the energy criterion, and
+region IV meets neither. B shows the fraction of all 2,000 generated
+structures per cohort that meet both criteria for each screen. Lighter
+bars show standard screening (Std., energy above hull ≤ 100 meV/atom
+and J ≥ 0.5 T). Darker bars show high-magnetization screening (High,
+energy above hull ≤ 25 meV/atom and J > 1.5 T). Hatching marks both bars
+for every Base cohort, including MatterGen Base. C shows the screening
+yield as the energy limit varies at fixed J ≥ 0.5 T. Dashed lines mark
+Base, and solid lines mark FT or Refined. D ranks the ten cohorts by
+screening yield. Equal yields receive the same rank. Diagnostic columns
+apply an additional J ≤ 3 T limit. “Exclude negative ΔE” excludes
+structures with negative signed hull distances. The screening denominator
+is 2,000 generated structures per cohort throughout.
+
+The focused landscape limits what is visible on the axes. The complete
+estimates remain in the full-range figure and the original screening totals.
+The separate 3 T diagnostic changes the standard count from 1,223 to 1,157
+and the high-magnetization count from 87 to 49. All 38 high-magnetization
+qualifiers above 3 T are elemental Fe or Co.

@@ -30,6 +30,7 @@ def rows(path):
 
 def verify_artwork():
     actual = {}
+    historical_layout = {}
     approved = {r["figure"]: r for r in rows(LAYOUT / "render_checks.csv")}
     records = rows(PAPER / "promotion_history.csv")
     for row in records:
@@ -37,8 +38,12 @@ def verify_artwork():
         sha = digest(path)
         assert sha == row["new_sha256"], path
         if row["restore_commit"]:
-            history = subprocess.check_output(["git", "show", f"{row['restore_commit']}:{path.as_posix()}"])
-            assert hashlib.sha256(history).hexdigest() == row["old_sha256"]
+            previous = Path(row.get("restore_path") or path)
+            history = subprocess.check_output(["git", "show", f"{row['restore_commit']}:{previous.as_posix()}"])
+            old_sha = hashlib.sha256(history).hexdigest()
+            assert old_sha == row["old_sha256"]
+            if previous != path:
+                historical_layout[previous.name] = old_sha
         if row["approved_preview"]:
             preview = Path(row["approved_preview"])
             assert sha == digest(resolve_artifact_path(preview))
@@ -71,7 +76,9 @@ def verify_artwork():
     assert not set(mismatches) - {PAPER / "fig01_pipeline.pdf"}
     for line in (LAYOUT / "SHA256SUMS.txt").read_text().splitlines():
         sha, relative = line.split("  ", 1)
-        assert digest(resolve_artifact_path(LAYOUT / relative)) == sha
+        layout_path = resolve_artifact_path(LAYOUT / relative)
+        observed = digest(layout_path) if layout_path.is_file() else historical_layout.get(relative)
+        assert observed == sha, relative
     replaced = {Path(r["canonical_path"]) for r in records if r["restore_commit"]}
     frozen = [r for r in rows(LAYOUT / "input_integrity.csv") if Path(r["path"]) not in replaced]
     assert all(digest(resolve_artifact_path(r["path"])) == r["before_sha256"] for r in frozen)
@@ -125,7 +132,7 @@ def verify_numbers():
             if relative and ":" not in relative:
                 assert (path.parent / relative).exists(), (path, target)
     captions = (PAPER / "figure_captions.md").read_text(encoding="utf-8")
-    assert set(re.findall(r"^## Figure (S\d+)$", captions, flags=re.M)) == {f"S{i}" for i in range(1, 13)}
+    assert set(re.findall(r"^## Figure (S\d+)$", captions, flags=re.M)) == {f"S{i}" for i in range(1, 13) if i != 11}
 
 
 if __name__ == "__main__":
