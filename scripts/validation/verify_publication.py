@@ -37,6 +37,10 @@ def verify_artwork():
     superseded_layout = {}
     approved = {r["figure"]: r for r in rows(LAYOUT / "render_checks.csv")}
     records = rows(PAPER / "promotion_history.csv")
+    numbered = {Path(row["canonical_path"]).name[:6] for row in records
+                if Path(row["canonical_path"]).parent == SUPPORTING
+                and re.match(r"supp\d{2}_", Path(row["canonical_path"]).name)}
+    assert numbered == {f"supp{n:02}" for n in range(1, 8)}
     for row in records:
         path = Path(row["canonical_path"])
         sha = digest(path)
@@ -198,7 +202,7 @@ def verify_numbers():
             if relative and ":" not in relative:
                 assert (path.parent / relative).exists(), (path, target)
     captions = (PAPER / "figure_captions.md").read_text(encoding="utf-8")
-    assert set(re.findall(r"^## Figure (S\d+)$", captions, flags=re.M)) == {f"S{i}" for i in range(1, 13) if i != 11}
+    assert re.findall(r"^## Figure (S\d+)$", captions, flags=re.M) == [f"S{i}" for i in range(1, 8)]
 
 
 if __name__ == "__main__":

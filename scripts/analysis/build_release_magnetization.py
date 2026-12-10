@@ -176,7 +176,7 @@ def plot_summary(summary, output, *, publication_layout=False):
     plt.close(fig)
 
 
-def plot_polarization(summary, output):
+def plot_polarization(summary, output, *, output_stem="supp06_magnetic_polarization"):
     """Render the saved polarization panel for the complete structural-QC population."""
     metric, xlabel, scale, linear, ticks = POLARIZATION_PANEL
     rows = summary.loc[summary.metric.eq(metric)].reset_index(drop=True)
@@ -198,8 +198,8 @@ def plot_polarization(summary, output):
     ax.tick_params(axis="y", labelsize=12.5, pad=9, length=0)
     ax.xaxis.label.set_size(13)
     guide.set_size(12)
-    fig.savefig(output / "magnetic_polarization.pdf", metadata={"CreationDate": None, "ModDate": None})
-    fig.savefig(output / "magnetic_polarization.png", dpi=450)
+    fig.savefig(output / f"{output_stem}.pdf", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(output / f"{output_stem}.png", dpi=450)
     plt.close(fig)
 
 

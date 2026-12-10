@@ -54,6 +54,7 @@ EVALUATOR_KEYS = {
     "supp_evaluator_near_hull": "hull_evaluator_polished",
     "supp_evaluator_full_range": "hull_evaluator_polished_full_range",
 }
+NUMBERED_PREVIEWS = {"supp_evaluator_near_hull", "supp_magnetization", "supp_generator_physical_benchmark"}
 CORRECTED = ("figure3", "figure4", "figure6", "figure7", "supp01", "supp_magnetization",
              "supp_generator_physical_benchmark", *SCREENING, *EVALUATOR_KEYS)
 DETAIL = ("figure3", "figure4", "figure6")
@@ -136,7 +137,8 @@ def render_figure6(temp):
     (OUT / "figure6_annotation_clearance.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
 
 
-def render_native(temp, selected):
+def render_native(temp, targets):
+    selected = targets.keys()
     if "figure3" in selected:
         save_manuscript_figure3(pd.read_csv(F3_PLOTS), audit=pd.read_csv(F3_COUNTS).set_index("analysis_cohort"),
                                 layout_pdf=OUT / "figure3.pdf")
@@ -153,17 +155,14 @@ def render_native(temp, selected):
         subprocess.run([sys.executable, str(ILLUSTRATIONS / "plot_paper_pca.py"),
                         "--frozen-preview", str(PCA), "--output-dir", str(temp)], check=True)
         shutil.copyfile(temp / "supp01_descriptor_space_ten_sets_preview.pdf", OUT / "supp01.pdf")
-    supervisor_figures = {
-        "supp_generator_physical_benchmark": ("benchmark", "generator_physical_benchmark.pdf"),
-        "supp_magnetization": ("polarization", "magnetic_polarization.pdf"),
-    }
+    supervisor_figures = {"supp_generator_physical_benchmark": "benchmark", "supp_magnetization": "polarization"}
     supervisor_keys = selected & supervisor_figures.keys()
     if supervisor_keys:
         renderer = Path(__file__).with_name("render_supervisor_revision.py")
-        selection = "both" if len(supervisor_keys) == 2 else supervisor_figures[next(iter(supervisor_keys))][0]
+        selection = "both" if len(supervisor_keys) == 2 else supervisor_figures[next(iter(supervisor_keys))]
         subprocess.run([sys.executable, str(renderer), "--figure", selection, "--output", str(temp)], check=True)
         for key in supervisor_keys:
-            shutil.copyfile(temp / supervisor_figures[key][1], OUT / f"{key}.pdf")
+            shutil.copyfile(temp / targets[key].name, targets[key])
     if selected & SCREENING.keys():
         points = pd.read_csv(SOURCE / "figure5_plot_points.csv")
         for key in selected & SCREENING.keys():
@@ -176,7 +175,7 @@ def render_native(temp, selected):
             style()
             evaluator(temp, frozen, full_range=key.endswith("full_range"),
                       model_colors=GENERATOR_COLORS, publication_layout=True)
-            shutil.copyfile(temp / f"{EVALUATOR_KEYS[key]}.pdf", OUT / f"{key}.pdf")
+            shutil.copyfile(temp / f"{EVALUATOR_KEYS[key]}.pdf", targets[key])
 
 
 def check_pdf(path, previous, key):
@@ -347,12 +346,13 @@ def main():
     full_package = args.figures is None
     selected = set(CORRECTED if full_package else args.figures)
     keys = sorted(SOURCES if full_package else selected)
-    for key in selected:
-        target = OUT / f"{key}.pdf"
-        if target.exists() or target.is_symlink():
-            parser.error(f"Existing render target {target}; choose a fresh output directory")
     with (PAPER / "promotion_history.csv").open(encoding="utf-8", newline="") as stream:
         canonical_paths = {row["figure"]: Path(row["canonical_path"]) for row in csv.DictReader(stream)}
+    targets = {key: OUT / (canonical_paths[key].name if key in NUMBERED_PREVIEWS else f"{key}.pdf")
+               for key in selected}
+    for target in targets.values():
+        if target.exists() or target.is_symlink():
+            parser.error(f"Existing render target {target}; choose a fresh output directory")
     protected = set(canonical_paths.values()) | set(FINAL.rglob("*.*")) | set(TABLES.rglob("*.csv"))
     protected.add(FIGURES["figure2"])
     protected.add(RELEASE.parent / "publication_typography/figure2.pdf")
@@ -369,12 +369,12 @@ def main():
     for subdir in ("detail_previews", "preview_178mm"):
         (OUT / subdir).mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT) as directory:
-        render_native(Path(directory), selected)
+        render_native(Path(directory), targets)
     rows = []
     artwork = {}
     for key in keys:
         previous = resolve_artifact_path(FINAL / f"{key}.pdf")
-        path = OUT / f"{key}.pdf" if key in selected else previous
+        path = targets.get(key, previous)
         result = check_pdf(path, previous, key)
         export_pngs(path, key)
         canonical = canonical_paths.get(key)

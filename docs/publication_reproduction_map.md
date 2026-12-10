@@ -11,16 +11,16 @@ records their approved source and SHA-256. Here, `release/` denotes
 | Figure 2 | Historical harmonized QC and features | `scripts/illustrations/plot_manuscript_figure2_v2.py`, see [Figure 2 reproduction](figures/figure2_reproduction.md) |
 | Figure 3 | `release/source_tables/figure3_release_{plot_inputs,availability}.csv` | Publication renderer with `--figures figure3` |
 | Figure 4 | `release/figure4_unified_archive/figure4_unified_statistics.csv` and `tables/figure_sources/figure4/Figure4D_summary.csv` | Publication renderer with `--figures figure4`. See the [archive protocol](figures/figure4_release_reconciliation.md) |
-| Figure 5 and S5–S7 | `release/source_tables/figure5_plot_points.csv`, display counts and `release/candidate_characterization/` screening tables | Publication renderer with `--figures figure5 supp_figure5_full_range supp_strict_screening_zoom supp_strict_screening` |
+| Figure 5 and unnumbered hull and strict-screening companions | `release/source_tables/figure5_plot_points.csv`, display counts and `release/candidate_characterization/` screening tables | Publication renderer with `--figures figure5 supp_figure5_full_range supp_strict_screening_zoom supp_strict_screening` |
 | Figure 6 | `release/source_tables/fig06_{compound_classes,diversity_summary}.csv` | Publication renderer with `--figures figure6` |
 | Figure 7 | `release/source_tables/figure08_scenario_{metrics,rankings}_v2.csv` and `tables/figure_sources/figure8/figure08_scenario_pareto_v2.csv` | Publication renderer with `--figures figure7` |
 | S1 | `release/supplementary_1_preview/` saved scores, centroids and PCA audit | Publication renderer with `--figures supp01` |
 | S2 | `paper/figures/legacy/descriptor_space_pca.pdf` | Retained eight-cohort artwork. The historical rendering inputs are unavailable |
 | S3–S4 | `tables/figure_sources/figure4/{reference,branch}_confusion_counts.csv` and prior typography artwork | `scripts/analysis/build_figure4_supp_publication.py` for historical exports. The final package carries the approved S3–S4 PDFs from the typography pass |
-| S8–S9 | `release/source_tables/evaluator_*.csv` | Publication renderer with `--figures supp_evaluator_near_hull supp_evaluator_full_range` |
-| [S10, predicted magnetic polarization](../paper/supporting_information/supp_magnetic_polarization.pdf) | `release/magnetization_supplement/magnetization_cohort_summary.csv` | Supervisor revision renderer with `--figure polarization` |
-| [Generator-level physical benchmark](../paper/supporting_information/generator_physical_benchmark.pdf), proposed main text | `release/generator_benchmark/` cohort summary, quadrants, threshold grid and rankings | Supervisor revision renderer with `--figure benchmark` |
-| [S12](../paper/supporting_information/supp_generator_structure_preview.pdf) | `release/generator_benchmark/source_structure_preview.csv` and the selected CIFs | `scripts/analysis/build_generator_structure_preview.py`. The final package carries its approved typography PDF |
+| [S5, near-hull evaluator comparison](../paper/supporting_information/supp05_evaluator_near_hull.pdf) and [full-range companion](../paper/supporting_information/supp_evaluator_full_range.pdf) | `release/source_tables/evaluator_*.csv` | Publication renderer with `--figures supp_evaluator_near_hull supp_evaluator_full_range` |
+| [S6, predicted magnetic polarization distributions](../paper/supporting_information/supp06_magnetic_polarization.pdf) | `release/magnetization_supplement/magnetization_cohort_summary.csv` | Supervisor revision renderer with `--figure polarization` |
+| [S7, generator-level physical screening and ranking sensitivity](../paper/supporting_information/supp07_generator_physical_benchmark.pdf) | `release/generator_benchmark/` cohort summary, quadrants, threshold grid and rankings | Supervisor revision renderer with `--figure benchmark` |
+| [Illustrative cohort structures](../paper/supporting_information/supp_generator_structure_preview.pdf) | `release/generator_benchmark/source_structure_preview.csv` and the selected CIFs | `scripts/analysis/build_generator_structure_preview.py`. The final package carries its approved typography PDF |
 
 Run from the checkout root with the installed project and Ebrima Regular. The
 final layout builder uses saved values and existing approved supplements.

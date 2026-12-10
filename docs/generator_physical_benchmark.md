@@ -39,7 +39,7 @@ Incomplete reference pools can affect comparisons, and complete-case energy dist
 
 ## Supplementary figure captions
 
-The [approved generator-level physical benchmark](../paper/supporting_information/generator_physical_benchmark.pdf)
+The [approved generator-level physical benchmark (Figure S7)](../paper/supporting_information/supp07_generator_physical_benchmark.pdf)
 is proposed for the main text. The [publication captions](../paper/figures/figure_captions.md#generator-level-physical-benchmark)
 define the two screens, the Base hatching and the negative signed hull distance diagnostic.
 

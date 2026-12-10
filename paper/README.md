@@ -26,6 +26,7 @@ to the corresponding analysis code and frozen scientific inputs.
 
 ## Supporting Information files
 
+- [Figures S1–S7 and unnumbered companion figures](figures/README.md#supplementary-figures).
 - [Table S5 draft · predicted and derived physical properties](supporting_information/physical_properties.md),
   [screening criteria](supporting_information/physical_screening_criteria.md)
   and [descriptor scope](supporting_information/descriptor_scope_audit.md).

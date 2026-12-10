@@ -174,7 +174,8 @@ def build_tables(data, budget, archived, audit):
     return summary, pd.DataFrame(comparisons), pd.concat(rankings, ignore_index=True), scenario, quadrant, grid
 
 
-def plot(summary, quadrant, grid, rankings, output, *, publication_layout=False, supervisor_revision=False):
+def plot(summary, quadrant, grid, rankings, output, *, publication_layout=False, supervisor_revision=False,
+         output_stem=None):
     apply_ebrima_typography()
     plt.rcParams.update({"font.size": 13, "axes.labelsize": 15, "axes.titlesize": 17,
                          "xtick.labelsize": 12, "ytick.labelsize": 12, "legend.fontsize": 12})
@@ -270,7 +271,8 @@ def plot(summary, quadrant, grid, rankings, output, *, publication_layout=False,
             title.set_text(label[:1])
             title.set_size(18.5)
             ax.set_title(label[1:].strip(), fontsize=16.5, pad=29 if ax is a else 6)
-    stem = "generator_physical_benchmark" if supervisor_revision else "supp_generator_physical_benchmark"
+    stem = output_stem or ("supp07_generator_physical_benchmark" if supervisor_revision
+                           else "supp_generator_physical_benchmark")
     fig.savefig(output / f"{stem}.pdf", metadata={"CreationDate": None, "ModDate": None})
     fig.savefig(output / f"{stem}.png", dpi=450)
     plt.close(fig)

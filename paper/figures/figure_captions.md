@@ -160,19 +160,7 @@ order, moments or functional performance.
 
 ## Figure S5
 
-**Figure S5. Signed hull distances across the full range.** The figure shows all 11,210 candidates with complete Mode B estimates, including extreme and negative predictions. The vertical guides mark zero and 100 meV/atom. The horizontal guide marks 0.5 T. The signed hull axis uses a base-10 symmetric log scale with a linear threshold of 25 meV/atom. The earlier 50 meV/atom version is archived alongside this figure.
-
-## Figure S6
-
-**Figure S6. Strict physical screening near the hull.** The window spans 0–100 meV/atom and 0–3 T. A shows the pooled candidates and B–F show the generators. The green target region requires screening energy ≤25 meV/atom and polarization strictly >1.5 T. II–IV use the same interpretation and colors as in Figure 5. Out of 11,210 complete candidates, 4,323 are visible and 6,887 lie outside the window. Of these, 6,381 exceed only the energy limit, 175 fall outside only the polarization range, and 331 fall outside both ranges. There are 230 predictions below 0 T and 276 above 3 T across the full population. Thirty-eight of the 87 strict qualifiers lie outside the window, all above 3 T. The plotting limits do not filter the candidate table. Circles and triangles show Base and FT or Refined. Open and filled diamonds show full-cohort medians where visible, and the arrows show median shifts. The full-range companion displays the complete distribution.
-
-## Figure S7
-
-**Figure S7. Strict screening across the full range.** The original full-range strict screen shows all 11,210 complete Mode B candidates using the four quadrants at 25 meV/atom and 1.5 T. The green region uses a strict polarization inequality. It has 87 members. The screening energy is nonnegative, and polarization retains its sign.
-
-## Figure S8
-
-**Figure S8. Comparison of thermodynamic evaluators near the hull.** (A) Paired signed
+**Figure S5. Comparison of thermodynamic evaluation protocols in the near-hull region.** (A) Paired signed
 hull distances in the near-hull window. (B) Mode B minus Mode A versus the
 mean of the two, with the pooled median difference marked by a dashed line.
 Both density panels use the same color normalization and the same denominator
@@ -180,16 +168,9 @@ of 11,210 paired candidates. (C) Among candidates that pass at least one mode at
 energy threshold, the numbers at 25, 50 and 100 meV/atom are 1,878, 2,981 and
 4,527. (D) Coverage is measured against each cohort's structural-QC population.
 
-## Figure S9
+## Figure S6
 
-**Figure S9. Full-range comparison of thermodynamic evaluators.** Panel A shows
-signed Mode A and Mode B hull distances on symmetric log axes, including
-negative values. Panels B–D use the same paired comparison, thresholds and
-coverage definitions as Figure S8.
-
-## Figure S10
-
-**Figure S10. Predicted magnetic polarization after structural quality control.**
+**Figure S6. Predicted magnetic polarization distributions.**
 The ten cohorts include all 12,280 structures that passed quality control,
 regardless of hull coverage. Diamonds show medians. Open diamonds mark Base,
 and filled diamonds mark FT or Refined. Thick lines span the 25th to 75th
@@ -198,13 +179,9 @@ marks J = 0.5 T. The horizontal axis uses a symmetric log scale with a linear
 range from −0.1 to 0.1 T. Polarization is predicted from the DXMag moment and
 the generated cell volume.
 
-## Figure S12
+## Figure S7
 
-**Figure S12. Illustrative cells from the saved generation sets.** One compound per cohort is selected if it passes the primary screen, has polarization ≤3 T and a nonnegative signed Mode B estimate, and has no recorded diagnostic physical flag. Selection uses the shortest distance to the middle of the eligible cohort's energy and polarization percentile ranks, with canonical ID as the tie-breaker. Each view shows the saved cell and atomic sites. Cohorts without an eligible compound are marked on the preview. The views illustrate the benchmark population.
-
-## Generator-level physical benchmark
-
-**Proposed main-text figure.** A shows the fraction of evaluated structures
+**Figure S7. Generator-level physical screening performance and ranking sensitivity.** A shows the fraction of evaluated structures
 in four property regions among structures with complete CHGNet-based hull
 estimates (Mode B). Each cohort uses its own number of complete estimates.
 Region I meets both standard screening criteria. Region II meets only the
@@ -227,3 +204,26 @@ estimates remain in the full-range figure and the original screening totals.
 The separate 3 T diagnostic changes the standard count from 1,223 to 1,157
 and the high-magnetization count from 87 to 49. All 38 high-magnetization
 qualifiers above 3 T are elemental Fe or Co.
+
+## Signed hull distances across the full range
+
+**Signed hull distances across the full range.** The figure shows all 11,210 candidates with complete Mode B estimates, including extreme and negative predictions. The vertical guides mark zero and 100 meV/atom. The horizontal guide marks 0.5 T. The signed hull axis uses a base-10 symmetric log scale with a linear threshold of 25 meV/atom. The earlier 50 meV/atom version is archived alongside this figure.
+
+## Strict physical screening near the hull
+
+**Strict physical screening near the hull.** The window spans 0–100 meV/atom and 0–3 T. A shows the pooled candidates and B–F show the generators. The green target region requires screening energy ≤25 meV/atom and polarization strictly >1.5 T. II–IV use the same interpretation and colors as in Figure 5. Out of 11,210 complete candidates, 4,323 are visible and 6,887 lie outside the window. Of these, 6,381 exceed only the energy limit, 175 fall outside only the polarization range, and 331 fall outside both ranges. There are 230 predictions below 0 T and 276 above 3 T across the full population. Thirty-eight of the 87 strict qualifiers lie outside the window, all above 3 T. The plotting limits do not filter the candidate table. Circles and triangles show Base and FT or Refined. Open and filled diamonds show full-cohort medians where visible, and the arrows show median shifts. The full-range companion displays the complete distribution.
+
+## Strict screening across the full range
+
+**Strict screening across the full range.** The original full-range strict screen shows all 11,210 complete Mode B candidates using the four quadrants at 25 meV/atom and 1.5 T. The green region uses a strict polarization inequality. It has 87 members. The screening energy is nonnegative, and polarization retains its sign.
+
+## Full-range comparison of thermodynamic evaluators
+
+**Full-range comparison of thermodynamic evaluators.** Panel A shows
+signed Mode A and Mode B hull distances on symmetric log axes, including
+negative values. Panels B–D use the same paired comparison, thresholds and
+coverage definitions as Figure S5.
+
+## Illustrative cells from the saved generation sets
+
+**Illustrative cells from the saved generation sets.** One compound per cohort is selected if it passes the primary screen, has polarization ≤3 T and a nonnegative signed Mode B estimate, and has no recorded diagnostic physical flag. Selection uses the shortest distance to the middle of the eligible cohort's energy and polarization percentile ranks, with canonical ID as the tie-breaker. Each view shows the saved cell and atomic sites. Cohorts without an eligible compound are marked on the preview. The views illustrate the benchmark population.

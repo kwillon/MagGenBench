@@ -1,6 +1,7 @@
-"""Export the supervisor-requested figures from frozen release tables."""
+"""Export Figures S6 and S7 from frozen release tables."""
 
 import argparse
+import csv
 from pathlib import Path
 import sys
 
@@ -18,6 +19,7 @@ BENCHMARK_INPUTS = tuple(BENCHMARK / f"{stem}.csv" for stem in (
 ))
 MAGNETIZATION_INPUT = RELEASE / "magnetization_supplement/magnetization_cohort_summary.csv"
 STRICT_INPUT = RELEASE / "candidate_characterization/strict_qualified_candidates.csv"
+PROMOTION = Path("paper/figures/promotion_history.csv")
 
 
 def main():
@@ -40,11 +42,14 @@ def main():
     strict = pd.read_csv(STRICT_INPUT, usecols=[POL, "corrected_reduced_formula"])
     extreme = strict.loc[strict[POL].gt(3), "corrected_reduced_formula"]
     assert len(strict) == 87 and extreme.value_counts().to_dict() == {"Fe": 32, "Co": 6}
+    with PROMOTION.open(encoding="utf-8", newline="") as stream:
+        stems = {row["figure"]: Path(row["canonical_path"]).stem for row in csv.DictReader(stream)}
     args.output.mkdir(parents=True, exist_ok=True)
     if args.figure in ("benchmark", "both"):
-        plot(summary, quadrants, grid, rankings, args.output, publication_layout=True, supervisor_revision=True)
+        plot(summary, quadrants, grid, rankings, args.output, publication_layout=True, supervisor_revision=True,
+             output_stem=stems["supp_generator_physical_benchmark"])
     if args.figure in ("polarization", "both"):
-        plot_polarization(magnetization, args.output)
+        plot_polarization(magnetization, args.output, output_stem=stems["supp_magnetization"])
     assert original == {path: sha256_file(path) for path in inputs}
     for path, digest in original.items():
         print(f"{digest}  {path.as_posix()}")

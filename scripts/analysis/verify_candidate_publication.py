@@ -92,7 +92,9 @@ def write_report(output):
     summary = report_section(characterization.read_text(encoding="utf-8"), "Scientific summary")
     (output / "candidate_scientific_summary.md").write_text(f"# Scientific summary\n\n{summary}\n", encoding="utf-8")
     captions = Path("paper/figures/figure_captions.md").read_text(encoding="utf-8")
-    selected = [report_section(captions, heading) for heading in ("Figure 5", "Figure S6", "Figure S7", "Figure S5")]
+    headings = ("Figure 5", "Strict physical screening near the hull",
+                "Strict screening across the full range", "Signed hull distances across the full range")
+    selected = [report_section(captions, heading) for heading in headings]
     (output / "candidate_publication_captions.md").write_text(
         "# Candidate screening captions\n\n" + "\n\n".join(selected) + "\n", encoding="utf-8"
     )
