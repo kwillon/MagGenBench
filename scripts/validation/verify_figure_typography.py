@@ -16,6 +16,7 @@ from fontTools.ttLib import TTFont
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'src'))
 from mvpipeline.analysis.typography import publication_figure_name
+from mvpipeline.analysis.artifact_paths import resolve_artifact_path
 
 
 def main():
@@ -91,11 +92,12 @@ def main():
     if args.promote:
         assert not overlaps,'Review text overlap candidates before promotion'
         prior={publication_figure_name(r['figure']):r['after_sha256'] for r in json.loads((args.previous_candidate_dir/'audit.json').read_text())} if args.previous_candidate_dir else {}
+        promoted={}
         for audit in audits:
-            name=publication_figure_name(audit['figure']);target=ROOT/'paper/figures'/name
+            name=publication_figure_name(audit['figure']);target=resolve_artifact_path(Path('paper/figures')/name)
             assert sha(target) in (audit['before_sha256'],prior.get(name)), 'Canonical PDF changed outside the verified typography revisions'
         for audit in audits:
-            name=publication_figure_name(audit['figure']);target=ROOT/'paper/figures'/name
+            name=publication_figure_name(audit['figure']);target=resolve_artifact_path(Path('paper/figures')/name)
             candidate=args.candidate_dir/audit.get('publication_figure',name)
             if not candidate.exists():candidate=args.candidate_dir/audit['figure']
             shutil.copyfile(candidate,target)
@@ -104,8 +106,12 @@ def main():
             preview.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(candidate.with_suffix('.png'),preview)
             assert sha(target)==audit['after_sha256']
+            promoted[target]=audit['after_sha256']
         figures=ROOT/'paper/figures'
-        (figures/'SHA256SUMS.txt').write_text(''.join(sha(p)+'  ./'+p.relative_to(figures).as_posix()+'\n' for p in sorted(figures.rglob('*.pdf'))),encoding='utf-8')
+        manifest=figures/'SHA256SUMS.txt'
+        entries=[line.split('  ',1) for line in manifest.read_text(encoding='utf-8').splitlines()]
+        manifest.write_text(''.join(f"{promoted.get((figures/relative).resolve(), checksum)}  {relative}\n"
+                                    for checksum,relative in entries),encoding='utf-8')
         assert sha(ref)==before[ref.name]['sha256']
         print('Promoted eight verified PDFs. Figure 1 unchanged.')
 

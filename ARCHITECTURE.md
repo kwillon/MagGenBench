@@ -161,7 +161,8 @@ Provenance-only areas:
 - `archive/`
 - run-specific manifests, checksums, and README files
 
-Selected publication PDFs and captions are in [paper/figures](paper/figures/README.md).
+Selected main-text PDFs and captions are indexed in [paper/figures](paper/figures/README.md).
+Selected supplementary PDFs and tables are in [paper/supporting_information](paper/README.md#supporting-information-files).
 Historical Supporting Information tables and methods are available at Git
 commit `cc20a46f` in `paper/supporting_information/`. Tracked frozen
 inputs are in `tables/figure_sources/`, alongside the numbered table stages.
@@ -183,7 +184,7 @@ plotting commands.
 The corrected release lives in `physical_evaluation/publication_release/`.
 Its `generator_benchmark/layout_final/` contains the promotion audit,
 450 dpi PNGs and 178 mm proofs. Promoted PDF paths resolve to
-`paper/figures/`. Local caches and run outputs
+`paper/figures/` or `paper/supporting_information/`. Local caches and run outputs
 include ignored artifacts. `config/reproduced_locations.json` maps old
 directory names so frozen source inventories can retain their recorded paths.
 `config/artifact_authorities.json` resolves reviewed historical table and

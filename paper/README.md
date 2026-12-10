@@ -11,9 +11,9 @@ under:
 
 reproduced/magnetic_descriptors/analysis_v2_magnetic/
 
-Only manuscript-selected final figures belong under:
-
-paper/figures/
+Main-text figure PDFs and publication captions are under `paper/figures/`.
+Selected supplementary PDFs are under `paper/supporting_information/`.
+The [figure index](figures/README.md) lists both sets.
 
 Publication-ready tables, methods and proposed inserts live under
 `paper/supporting_information/`. Frozen numerical figure inputs and results
@@ -35,3 +35,5 @@ to the corresponding analysis code and frozen scientific inputs.
   [Table S10 · ranking sensitivity](supporting_information/table_s10_multiobjective_sensitivity.md),
   [Figure 6 numerical verification](supporting_information/figure6_numerical_verification.md)
   and [Sections 3.6–3.7 numerical replacements](supporting_information/sections_36_37_numerical_replacements.md).
+- [Table S11 · Figure 5 quadrant distribution](supporting_information/figure5_quadrant_distribution.md)
+  and [CSV with exact counts and percentages](supporting_information/figure5_quadrant_distribution.csv).

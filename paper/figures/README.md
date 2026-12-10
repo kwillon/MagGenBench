@@ -1,7 +1,8 @@
 # Publication figures
 
-These are the selected PDFs. The [captions](figure_captions.md) use the local
-publication numbers. The manuscript is maintained separately.
+This index covers the selected main-text and supplementary PDFs. The
+[captions](figure_captions.md) use the local publication numbers. The
+manuscript is maintained separately.
 
 | Figure | Selected PDF | Frozen numerical inputs and provenance |
 |---|---|---|
@@ -12,12 +13,14 @@ publication numbers. The manuscript is maintained separately.
 | 5 | [Energy above hull and polarization](fig05_energy_magnetism.pdf) | Release `source_tables/figure5_plot_points.csv` and `figure5_display_counts.csv`. Complete Mode B, ≤100 meV/atom and ≥0.5 T |
 | 6 | [Composition and diversity](fig06_diversity_adaptation.pdf) | Release `source_tables/fig06_compound_classes.csv` and `fig06_diversity_summary.csv` |
 | 7 | [Multiobjective trade-offs](fig07_multiobjective.pdf) | Release `source_tables/figure08_scenario_{metrics,rankings,pareto}_v2.csv`. Panel D shows S1 Top-5 frequency |
-| Main text, number pending | [Generator-level physical benchmark](generator_physical_benchmark.pdf) | Release `generator_benchmark/` cohort summaries, quadrants, threshold grid and rankings |
+| Main text, number pending | [Generator-level physical benchmark](../supporting_information/generator_physical_benchmark.pdf) | Release `generator_benchmark/` cohort summaries, quadrants, threshold grid and rankings |
 
 The proposed main-text pair is the four-quadrant physical landscape (Figure 5)
 and the generator-level physical benchmark.
 
 ## Supplementary figures
+
+The selected supplementary PDFs are stored in `paper/supporting_information/`.
 
 The full-range signed landscape (S5) and standalone polarization (S10) are
 proposed for Supplementary Information. S11 was the benchmark's previous
@@ -28,17 +31,17 @@ commit `cc20a46f` at `paper/supporting_information/`.
 
 | Figure | Selected PDF | Frozen numerical inputs and provenance |
 |---|---|---|
-| S1 | [Ten-set descriptor space](supp01_descriptor_space_ten_sets.pdf) | Release `supplementary_1_preview/{composition,magnetic_geometry}_scores.csv` and saved composition centroids |
-| S2 | [Eight-set descriptor space](supp02_descriptor_space.pdf) | Historical [descriptor-space artwork](legacy/descriptor_space_pca.pdf). The original scores and plotting script were unavailable, so the historical PDF is retained |
-| S3 | [Reference-space validation](supp03_reference_space_validation.pdf) | [Four-class counts](../../tables/figure_sources/figure4/reference_confusion_counts.csv), 8,000 references |
-| S4 | [Magnetic-branch agreement](supp04_magnetic_branch_agreement.pdf) | [Three-branch counts](../../tables/figure_sources/figure4/branch_confusion_counts.csv), 6,000 magnetic references |
-| S5 | [Signed hull, full range](supp_figure5_full_range.pdf) | Release Figure 5 plot points, signed hull distance |
-| S6 | [Strict screening, near hull](supp_strict_screening_zoom.pdf) | Release Figure 5 plot points and `candidate_characterization/strict_zoom_window_counts.csv` |
-| S7 | [Strict screening, full range](supp_strict_screening.pdf) | Release Figure 5 plot points and `candidate_characterization/strict_qualified_candidates.csv` |
-| S8 | [Evaluator comparison, near hull](supp_evaluator_near_hull.pdf) | Release `source_tables/evaluator_*.csv`. Primary supplementary evaluator comparison |
-| S9 | [Evaluator comparison, full range](supp_evaluator_full_range.pdf) | Same evaluated pairs and denominators as S8 |
-| S10 | [Predicted magnetic polarization](supp_magnetic_polarization.pdf) | Release `magnetization_supplement/magnetization_cohort_summary.csv`, all 12,280 QC structures |
-| S12 | [Illustrative cohort structures](supp_generator_structure_preview.pdf) | Release `generator_benchmark/source_structure_preview.csv` |
+| S1 | [Ten-set descriptor space](../supporting_information/supp01_descriptor_space_ten_sets.pdf) | Release `supplementary_1_preview/{composition,magnetic_geometry}_scores.csv` and saved composition centroids |
+| S2 | [Eight-set descriptor space](../supporting_information/supp02_descriptor_space.pdf) | Historical [descriptor-space artwork](legacy/descriptor_space_pca.pdf). The original scores and plotting script were unavailable, so the historical PDF is retained |
+| S3 | [Reference-space validation](../supporting_information/supp03_reference_space_validation.pdf) | [Four-class counts](../../tables/figure_sources/figure4/reference_confusion_counts.csv), 8,000 references |
+| S4 | [Magnetic-branch agreement](../supporting_information/supp04_magnetic_branch_agreement.pdf) | [Three-branch counts](../../tables/figure_sources/figure4/branch_confusion_counts.csv), 6,000 magnetic references |
+| S5 | [Signed hull, full range](../supporting_information/supp_figure5_full_range.pdf) | Release Figure 5 plot points, signed hull distance |
+| S6 | [Strict screening, near hull](../supporting_information/supp_strict_screening_zoom.pdf) | Release Figure 5 plot points and `candidate_characterization/strict_zoom_window_counts.csv` |
+| S7 | [Strict screening, full range](../supporting_information/supp_strict_screening.pdf) | Release Figure 5 plot points and `candidate_characterization/strict_qualified_candidates.csv` |
+| S8 | [Evaluator comparison, near hull](../supporting_information/supp_evaluator_near_hull.pdf) | Release `source_tables/evaluator_*.csv`. Primary supplementary evaluator comparison |
+| S9 | [Evaluator comparison, full range](../supporting_information/supp_evaluator_full_range.pdf) | Same evaluated pairs and denominators as S8 |
+| S10 | [Predicted magnetic polarization](../supporting_information/supp_magnetic_polarization.pdf) | Release `magnetization_supplement/magnetization_cohort_summary.csv`, all 12,280 QC structures |
+| S12 | [Illustrative cohort structures](../supporting_information/supp_generator_structure_preview.pdf) | Release `generator_benchmark/source_structure_preview.csv` |
 
 Release-relative paths above start at
 `reproduced/physical_evaluation/publication_release/`. See the

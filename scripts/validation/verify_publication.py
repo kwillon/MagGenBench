@@ -1,6 +1,8 @@
 """Verify promoted PDFs and the frozen inputs used by their captions."""
 
 import csv
+from collections import Counter
+from decimal import Decimal
 import hashlib
 import io
 from pathlib import Path
@@ -16,6 +18,7 @@ from mvpipeline.thermodynamics.stage4_statistics import RELEASE_SCREENS
 
 
 PAPER = Path("paper/figures")
+SUPPORTING = PAPER.parent / "supporting_information"
 RELEASE = Path("reproduced/physical_evaluation/publication_release")
 LAYOUT = RELEASE / "generator_benchmark/layout_final"
 SOURCE = RELEASE / "source_tables"
@@ -73,10 +76,11 @@ def verify_artwork():
     expected = {}
     for line in (PAPER / "SHA256SUMS.txt").read_text().splitlines():
         sha, relative = line.split(maxsplit=1)
-        expected[PAPER / relative] = sha
-    assert set(expected) == set(PAPER.rglob("*.pdf"))
+        expected[(PAPER / relative).resolve()] = sha
+    assert set(expected) == {path.resolve() for directory in (PAPER, SUPPORTING)
+                             for path in directory.rglob("*.pdf")}
     mismatches = [path for path, sha in expected.items() if digest(path) != sha]
-    assert not set(mismatches) - {PAPER / "fig01_pipeline.pdf"}
+    assert not set(mismatches) - {(PAPER / "fig01_pipeline.pdf").resolve()}
     for line in (LAYOUT / "SHA256SUMS.txt").read_text().splitlines():
         sha, relative = line.split("  ", 1)
         layout_path = resolve_artifact_path(LAYOUT / relative)
@@ -87,10 +91,61 @@ def verify_artwork():
                 # The frozen layout hash describes the Git-backed version before the latest promotion.
                 observed = previous_sha
         assert observed == sha, relative
-    replaced = {Path(r["canonical_path"]) for r in records if r["restore_commit"]}
-    frozen = [r for r in rows(LAYOUT / "input_integrity.csv") if Path(r["path"]) not in replaced]
-    assert all(digest(resolve_artifact_path(r["path"])) == r["before_sha256"] for r in frozen)
+    replaced = {Path(r["canonical_path"]).resolve() for r in records if r["restore_commit"]}
+    frozen = []
+    for row in rows(LAYOUT / "input_integrity.csv"):
+        path = Path(row["path"].replace("\\", "/"))
+        resolved = resolve_artifact_path(path)
+        if path.is_relative_to(PAPER.parent) and resolved in replaced:
+            continue
+        assert digest(resolved) == row["before_sha256"], path
+        frozen.append(row)
     return len(expected), len(frozen), sum(Path(r["path"]).suffix == ".csv" for r in frozen), mismatches
+
+
+def verify_quadrant_table(points, budget):
+    cohort_key = "analysis_cohort"
+    regions = ("i", "ii", "iii", "iv")
+    benchmark = RELEASE / "generator_benchmark"
+    summary = rows(benchmark / "generator_physical_summary.csv")
+    saved_counts = {(r[cohort_key], r["quadrant"].lower()): int(r["n"])
+                    for r in rows(benchmark / "source_quadrants.csv")}
+    budgets = {r[cohort_key]: (int(r["generated_candidates"]), int(r["qc_candidates"])) for r in budget}
+    hull, pol, _ = RELEASE_SCREENS["primary"]
+    strict_hull, strict_pol, _ = RELEASE_SCREENS["strict"]
+    point_counts = Counter()
+    strict_counts = Counter()
+    region_for = {(True, True): "i", (False, True): "ii", (True, False): "iii", (False, False): "iv"}
+    for row in points:
+        cohort = row[cohort_key]
+        energy, polarization = map(Decimal, (row["screening_b_meV_per_atom"], row["predicted_magnetic_polarization_T"]))
+        point_counts[cohort, region_for[energy <= hull, polarization >= pol]] += 1
+        strict_counts[cohort] += energy <= strict_hull and polarization > strict_pol
+    assert saved_counts == point_counts
+
+    fields = ("n_generated", "n_qc_accepted", "n_complete_mode_b",
+              *(f"region_{r}_n" for r in regions), "restrictive_screen_n")
+    *table, total = rows(SUPPORTING / "figure5_quadrant_distribution.csv")
+    assert len(table) == len(summary) == len(budgets) == 10
+    for row, source in zip(table, summary, strict=True):
+        cohort = row[cohort_key]
+        assert cohort == source[cohort_key] and row["generated_set"] == source["cohort_label"]
+        counts = tuple(point_counts[cohort, r] for r in regions)
+        assert int(source["n_complete"]) == sum(counts)
+        assert int(source["n_primary_qualified"]) == counts[0]
+        assert int(source["n_strict_qualified"]) == strict_counts[cohort]
+        assert tuple(int(row[field]) for field in fields) == (
+            *budgets[cohort], sum(counts), *counts, strict_counts[cohort])
+
+    assert (total[cohort_key], total["generated_set"]) == ("total", "Total")
+    assert tuple(int(total[field]) for field in fields) == (20000, 12280, 11210, 1223, 1302, 3275, 5410, 87)
+    for field in fields:
+        assert int(total[field]) == sum(int(row[field]) for row in table)
+    for row in (*table, total):
+        for region in regions:
+            percentage = Decimal(row[f"region_{region}_n"]) * 100 / int(row["n_complete_mode_b"])
+            assert row[f"region_{region}_pct_of_complete"] == f"{percentage:.12f}"
+        assert Decimal(row["region_i_yield_pct_of_generated"]) == Decimal(row["region_i_n"]) * 100 / int(row["n_generated"])
 
 
 def verify_numbers():
@@ -115,6 +170,7 @@ def verify_numbers():
     points = rows(SOURCE / "figure5_plot_points.csv")
     assert len(points) == 11210 == len({row["structure_id"] for row in points})
     assert {row["structure_id"] for row in points} <= retained
+    verify_quadrant_table(points, budget)
     expected_counts = {"primary": 1223, "strict": 87}
     for key, (hull, pol, strict) in RELEASE_SCREENS.items():
         ids = {r["structure_id"] for r in points if float(r["screening_b_meV_per_atom"]) <= hull
@@ -134,7 +190,9 @@ def verify_numbers():
     agreement = {(int(r["threshold_meV_per_atom"]), int(r["any_pass"]))
                  for r in rows(SOURCE / "evaluator_c_threshold_agreement.csv")}
     assert agreement == {(25, 1878), (50, 2981), (100, 4527)}
-    for path in (PAPER / "README.md", PAPER / "figure_captions.md", Path("README.md"), Path("docs/figures/README.md")):
+    for path in (PAPER / "README.md", PAPER / "figure_captions.md", PAPER.parent / "README.md",
+                 SUPPORTING / "figure5_quadrant_distribution.md", Path("README.md"), Path("docs/figures/README.md"),
+                 Path("docs/publication_reproduction_map.md")):
         for target in re.findall(r"\]\(([^ )]+)\)", path.read_text(encoding="utf-8")):
             relative = target.split("#", 1)[0]
             if relative and ":" not in relative:

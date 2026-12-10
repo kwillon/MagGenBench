@@ -36,6 +36,8 @@ def main():
     parser.add_argument('--verify-reference-counts', action='store_true',
                         help='Independently recompute frozen counts using MP-only LOO scoring; no refit')
     args = parser.parse_args()
+    if args.output.resolve().is_relative_to((ROOT/'paper').resolve()):
+        parser.error('Choose a preview directory outside paper/')
     args.output.mkdir(parents=True, exist_ok=True)
     if args.figure4_only:
         from plot_figure4_publication import combined_figure
@@ -103,7 +105,7 @@ def main():
     coauthor.figureS4(branch,args.output,160)
 
     checks = {}
-    selected = [ROOT/'paper/figures/supp01_descriptor_space_ten_sets.pdf'] + sorted(args.output.glob('*.pdf'))
+    selected = [ROOT/'paper/supporting_information/supp01_descriptor_space_ten_sets.pdf'] + sorted(args.output.glob('*.pdf'))
     for path in selected:
         doc = fitz.open(path)
         assert len(doc)==1

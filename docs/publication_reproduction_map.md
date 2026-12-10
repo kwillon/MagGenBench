@@ -18,9 +18,9 @@ records their approved source and SHA-256. Here, `release/` denotes
 | S2 | `paper/figures/legacy/descriptor_space_pca.pdf` | Retained eight-cohort artwork. The historical rendering inputs are unavailable |
 | S3–S4 | `tables/figure_sources/figure4/{reference,branch}_confusion_counts.csv` and prior typography artwork | `scripts/analysis/build_figure4_supp_publication.py` for historical exports. The final package carries the approved S3–S4 PDFs from the typography pass |
 | S8–S9 | `release/source_tables/evaluator_*.csv` | Publication renderer with `--figures supp_evaluator_near_hull supp_evaluator_full_range` |
-| [S10, predicted magnetic polarization](../paper/figures/supp_magnetic_polarization.pdf) | `release/magnetization_supplement/magnetization_cohort_summary.csv` | Supervisor revision renderer with `--figure polarization` |
-| [Generator-level physical benchmark](../paper/figures/generator_physical_benchmark.pdf), proposed main text | `release/generator_benchmark/` cohort summary, quadrants, threshold grid and rankings | Supervisor revision renderer with `--figure benchmark` |
-| S12 | `release/generator_benchmark/source_structure_preview.csv` and the selected CIFs | `scripts/analysis/build_generator_structure_preview.py`. The final package carries its approved typography PDF |
+| [S10, predicted magnetic polarization](../paper/supporting_information/supp_magnetic_polarization.pdf) | `release/magnetization_supplement/magnetization_cohort_summary.csv` | Supervisor revision renderer with `--figure polarization` |
+| [Generator-level physical benchmark](../paper/supporting_information/generator_physical_benchmark.pdf), proposed main text | `release/generator_benchmark/` cohort summary, quadrants, threshold grid and rankings | Supervisor revision renderer with `--figure benchmark` |
+| [S12](../paper/supporting_information/supp_generator_structure_preview.pdf) | `release/generator_benchmark/source_structure_preview.csv` and the selected CIFs | `scripts/analysis/build_generator_structure_preview.py`. The final package carries its approved typography PDF |
 
 Run from the checkout root with the installed project and Ebrima Regular. The
 final layout builder uses saved values and existing approved supplements.
@@ -36,7 +36,8 @@ Its output path is separate from the canonical publication directory.
 
 The approved package under `release/generator_benchmark/layout_final/`
 retains its checksum manifest, PNGs, print proofs and historical promotion
-paths. The verifier resolves selected PDF paths to `paper/figures/` and
+paths. The verifier resolves selected PDFs to `paper/figures/` and
+`paper/supporting_information/` and
 checks superseded layout PDFs against the Git paths in the promotion
 history. The saved three-panel magnetic diagnostic is under
 `release/magnetization_supplement/`.
@@ -54,6 +55,12 @@ from Figure 5, including points outside the plotted window. The
 and historical OVL/SWD₁ inputs. The Sections 3.6–3.7 audit uses the saved
 Figure 6–7 data and exports Tables S9 and S10 alongside its numerical checks.
 Run both scripts into review directories to compare with the saved tables.
+
+[Table S11](../paper/supporting_information/figure5_quadrant_distribution.md)
+uses the benchmark's `source_quadrants.csv` and `generator_physical_summary.csv`,
+the generation budget and all 11,210 Figure 5 plot points. The publication
+verifier checks the counts, percentages and denominators in the
+[Table S11 CSV](../paper/supporting_information/figure5_quadrant_distribution.csv).
 
 ```powershell
 .venv/Scripts/python.exe scripts/analysis/analyze_figure5_overlap_mode_b.py --output-dir reproduced/validation/figure5_mode_b_recheck

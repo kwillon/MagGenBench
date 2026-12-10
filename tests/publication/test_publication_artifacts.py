@@ -28,13 +28,18 @@ def test_selected_figure7_matches_approved_release_layout():
 
 def test_all_publication_pdf_checksums():
     figures = ROOT/'paper/figures'
+    supporting = ROOT/'paper/supporting_information'
     listed = set()
+    mismatches = {}
     for line in (figures/'SHA256SUMS.txt').read_text().splitlines():
         checksum, relative = line.split(maxsplit=1)
-        path = figures/relative
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == checksum
-        listed.add(path.resolve())
-    assert listed == {p.resolve() for p in figures.rglob('*.pdf')}
+        path = (figures/relative).resolve()
+        observed = hashlib.sha256(path.read_bytes()).hexdigest()
+        if observed != checksum:
+            mismatches[path.relative_to(ROOT).as_posix()] = (checksum, observed)
+        listed.add(path)
+    assert listed == {p.resolve() for directory in (figures, supporting) for p in directory.rglob('*.pdf')}
+    assert not mismatches
 
 
 def test_moved_figure5_source_retains_population():

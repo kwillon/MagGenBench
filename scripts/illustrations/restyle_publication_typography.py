@@ -21,11 +21,13 @@ def main():
     if args.source_from_git:
         args.source_dir=ROOT/'reproduced/validation/figure_typography/source_from_git'
         args.source_dir.mkdir(parents=True,exist_ok=True)
-        for canonical in sorted((ROOT/'paper/figures').glob('*.pdf')):
-            if canonical.name.startswith('fig01'):continue
-            snapshot_name='fig08_multiobjective.pdf' if canonical.name=='fig07_multiobjective.pdf' else canonical.name
-            data=subprocess.check_output(['git','show',args.baseline_commit+':paper/figures/'+snapshot_name],cwd=ROOT)
-            target=args.source_dir/snapshot_name
+        snapshots = subprocess.check_output(
+            ['git', 'ls-tree', '--name-only', args.baseline_commit, 'paper/figures/'], cwd=ROOT, text=True)
+        for path in map(Path, snapshots.splitlines()):
+            if path.suffix != '.pdf' or path.name == 'fig01_pipeline.pdf':
+                continue
+            data=subprocess.check_output(['git','show',args.baseline_commit+':'+path.as_posix()],cwd=ROOT)
+            target=args.source_dir/path.name
             if target.exists() and target.read_bytes()!=data:raise RuntimeError(f'Pinned source changed: {target}')
             if not target.exists():target.write_bytes(data)
     if len(list(args.source_dir.glob('*.pdf')))!=8:raise RuntimeError('Expected all eight audited publication PDFs, excluding Figure 1')

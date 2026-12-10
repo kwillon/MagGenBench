@@ -56,7 +56,7 @@ The supplied Figure 4 artwork is retained at
 `tables/figure_sources/figure4/Figure4_DFT.pdf` (SHA256
 `acaa9aa6713d9bba4fe265f8c0a57a3cccd92516f8498e8cd174892ebe9255a4`).
 
-| Manuscript figure | Selected file in `paper/figures/` | Source |
+| Manuscript figure | Selected file in `paper/supporting_information/` | Source |
 |---|---|---|
 | 4 | `fig04_magnetic_reference_dft.pdf` | Native Matplotlib renderer above, guarded against supplied updated PDF values |
 | S1 | `supp01_descriptor_space_ten_sets.pdf` | Existing ten-set descriptor-space organization and cohort-centroid shifts; unchanged bytes |
@@ -65,7 +65,7 @@ The supplied Figure 4 artwork is retained at
 | S4 | `supp04_magnetic_branch_agreement.pdf` | External script and frozen three-magnetic-branch counts |
 
 The prior ten-set S2 is preserved as the current S1,
-`paper/figures/supp01_descriptor_space_ten_sets.pdf`. PCA loadings are preserved
+`paper/supporting_information/supp01_descriptor_space_ten_sets.pdf`. PCA loadings are preserved
 at `paper/figures/legacy/supp00_pca_loadings.pdf`. The ten-set projection is an alternative
 scientific analysis, not a typography revision of the selected eight-set S2.
 S1 and S2 therefore describe their respective original populations; no PCA

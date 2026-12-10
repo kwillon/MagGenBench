@@ -21,6 +21,7 @@ from mvpipeline.enrichment.standardized import sha256_file as sha
 
 RELEASE = Path("reproduced/physical_evaluation/publication_release")
 PAPER = Path("paper/figures")
+SUPPORTING = PAPER.parent / "supporting_information"
 OUTPUT = RELEASE.parent / "publication_typography"
 FIGURES = {
     "figure2": RELEASE / "manuscript_figure2_structural_overview_v2_preview.pdf",
@@ -30,9 +31,9 @@ FIGURES = {
     "figure6": RELEASE / "fig06_diversity_adaptation_release.pdf",
     "figure7": RELEASE / "fig07_multiobjective.pdf",
     "supp01": RELEASE / "supplementary_1_preview/supp01_descriptor_space_ten_sets_preview.pdf",
-    "supp02": PAPER / "supp02_descriptor_space.pdf",
-    "supp03": PAPER / "supp03_reference_space_validation.pdf",
-    "supp04": PAPER / "supp04_magnetic_branch_agreement.pdf",
+    "supp02": SUPPORTING / "supp02_descriptor_space.pdf",
+    "supp03": SUPPORTING / "supp03_reference_space_validation.pdf",
+    "supp04": SUPPORTING / "supp04_magnetic_branch_agreement.pdf",
     "supp_figure5_full_range": RELEASE / "figure5_full_range.pdf",
     "supp_evaluator_near_hull": RELEASE / "hull_evaluator_polished.pdf",
     "supp_evaluator_full_range": RELEASE / "hull_evaluator_polished_full_range.pdf",
@@ -405,7 +406,7 @@ def render(key, source, output, *, final=False):
 
 
 def input_fingerprints(sources):
-    paths = sorted(set(sources.values()) | set(PAPER.glob("*.pdf")) | set(RELEASE.rglob("*.csv"))
+    paths = sorted(set(sources.values()) | set(PAPER.glob("*.pdf")) | set(SUPPORTING.glob("*.pdf")) | set(RELEASE.rglob("*.csv"))
                    | set(Path("tables").rglob("*.csv")))
     return {path: sha(path) for path in paths}
 

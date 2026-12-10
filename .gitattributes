@@ -6,6 +6,7 @@ tables/10_analysis_v2_magnetic/*.csv -text whitespace=cr-at-eol
 tables/figure_sources/** -text whitespace=cr-at-eol
 /paper/figures/*.pdf binary
 /paper/figures/legacy/*.pdf binary
+/paper/supporting_information/*.pdf binary
 /adaptation_data/local_only/** -text
 /adaptation_data/preparation/local_only/** -text
 /adaptation_data/prepared/** -text

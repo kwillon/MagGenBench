@@ -16,7 +16,8 @@ def main():
     parser.add_argument('--output-dir',type=Path,default=ROOT/'reproduced/validation/figure_typography/before')
     args=parser.parse_args();args.output_dir.mkdir(parents=True,exist_ok=True)
     report={}
-    for path in sorted((ROOT/'paper/figures').glob('*.pdf')):
+    for path in sorted(p for directory in ('figures', 'supporting_information')
+                       for p in (ROOT/'paper'/directory).glob('*.pdf')):
         doc=fitz.open(path)
         spans=[];fonts=[]
         for page in doc:

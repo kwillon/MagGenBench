@@ -2,6 +2,7 @@
 from pathlib import Path
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -12,9 +13,11 @@ from fontTools.ttLib import TTFont
 
 ROOT=Path(__file__).resolve().parents[2]
 FIGURES=ROOT/'paper/figures'
+SUPPORTING=ROOT/'paper/supporting_information'
 BASELINE='7ca61b64858134c2dbc72bbec0a7bcef21893473'
 sys.path.insert(0,str(ROOT/'src'))
 from mvpipeline.analysis.typography import _drawing_signature, _image_signature, _numeric_tokens
+from mvpipeline.analysis.artifact_paths import resolve_artifact_path
 from mvpipeline.enrichment.standardized import sha256_file as sha
 
 
@@ -33,7 +36,7 @@ def main():
     for name in protected:
         if name in changed or name==user_table:
             continue
-        current,baseline=(ROOT/name).read_bytes(),git_bytes(name)
+        current,baseline=resolve_artifact_path(name).read_bytes(),git_bytes(name)
         if not name.endswith('.pdf'):
             current,baseline=current.replace(b'\r\n',b'\n'),baseline.replace(b'\r\n',b'\n')
         assert current==baseline,name
@@ -41,9 +44,9 @@ def main():
     for old,current in [('fig04_magnetic_reference_dft.pdf','legacy/fig04_magnetic_reference_dft_before_coauthor_update.pdf'),
                         ('supp02_descriptor_space.pdf','supp01_descriptor_space_ten_sets.pdf'),
                         ('supp01_pca_loadings.pdf','legacy/supp00_pca_loadings.pdf')]:
-        assert (FIGURES/current).read_bytes()==git_bytes('paper/figures/'+old)
+        assert resolve_artifact_path(Path('paper/figures')/current).read_bytes()==git_bytes('paper/figures/'+old)
 
-    for source,target in [(FIGURES/'legacy/descriptor_space_pca.pdf',FIGURES/'supp02_descriptor_space.pdf')]:
+    for source,target in [(FIGURES/'legacy/descriptor_space_pca.pdf',SUPPORTING/'supp02_descriptor_space.pdf')]:
         before,after=fitz.open(source),fitz.open(target)
         assert before[0].rect==after[0].rect
         assert _drawing_signature(before[0])==_drawing_signature(after[0])
@@ -72,7 +75,8 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     report={}
     for name in selected:
-        doc=fitz.open(FIGURES/name)
+        path=resolve_artifact_path(Path('paper/figures')/name)
+        doc=fitz.open(path)
         assert len(doc)==1
         page=doc[0]
         for f in page.get_fonts():
@@ -94,11 +98,12 @@ def main():
                   'supp03_reference_space_validation.pdf':list('AB')}.get(name,[])
         assert panels==expected,(name,panels)
         page.get_pixmap(matrix=fitz.Matrix(1.5,1.5)).save(out/(Path(name).stem+'.png'))
-        report[name]={'sha256':sha(FIGURES/name),'panel_letters':panels,'regular_ebrima_embedded':True}
-    rows=''.join(sha(p)+'  ./'+p.relative_to(FIGURES).as_posix()+'\n' for p in sorted(FIGURES.rglob('*.pdf')))
+        report[name]={'sha256':sha(path),'panel_letters':panels,'regular_ebrima_embedded':True}
+    pdfs=sorted((*FIGURES.rglob('*.pdf'),*SUPPORTING.rglob('*.pdf')))
+    rows=''.join(sha(p)+'  '+Path(os.path.relpath(p,FIGURES)).as_posix()+'\n' for p in pdfs)
     (FIGURES/'SHA256SUMS.txt').write_text(rows,encoding='utf-8')
     for row in rows.splitlines():
-        expected,name=row.split('  ./')
+        expected,name=row.split('  ',1)
         assert sha(FIGURES/name)==expected
     assert not list(FIGURES.glob('*.png'))
     (out/'verification.json').write_text(json.dumps({'status':'PASS','selected':report,

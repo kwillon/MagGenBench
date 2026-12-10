@@ -320,7 +320,7 @@ def inventory(artwork, canonical_paths):
             installed_latest=selected,
             readiness="author-managed; excluded" if excluded else
             "hold: historical S2 has no native score/plot archive" if key == "supp02" else "preview for approval",
-            proposed_paper_pdf="" if excluded or selected or key == "supp02" else canonical or PAPER / f"{key}.pdf",
+            proposed_paper_pdf="" if excluded or selected or key == "supp02" else canonical_paths[key],
         ))
     write_csv(OUT / "publication_figure_inventory.csv", records)
     write_csv(OUT / "proposed_promotion.csv", [
@@ -353,7 +353,7 @@ def main():
             parser.error(f"Existing render target {target}; choose a fresh output directory")
     with (PAPER / "promotion_history.csv").open(encoding="utf-8", newline="") as stream:
         canonical_paths = {row["figure"]: Path(row["canonical_path"]) for row in csv.DictReader(stream)}
-    protected = set(PAPER.glob("*.pdf")) | set(FINAL.rglob("*.*")) | set(TABLES.rglob("*.csv"))
+    protected = set(canonical_paths.values()) | set(FINAL.rglob("*.*")) | set(TABLES.rglob("*.csv"))
     protected.add(FIGURES["figure2"])
     protected.add(RELEASE.parent / "publication_typography/figure2.pdf")
     protected.update(path for _, paths in PROVENANCE.values() for path in paths)

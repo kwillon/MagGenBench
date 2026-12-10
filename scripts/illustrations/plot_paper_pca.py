@@ -285,7 +285,7 @@ plt.close(fig)
 if args.release_qc_manifest:
     import pymupdf
 
-    selected_path = Path("paper/figures/supp01_descriptor_space_ten_sets.pdf")
+    selected_path = Path("paper/supporting_information/supp01_descriptor_space_ten_sets.pdf")
     with pymupdf.open(selected_path) as selected, pymupdf.open(ROOT / f"{basename}.pdf") as preview:
         selected_page, = selected
         preview_page, = preview

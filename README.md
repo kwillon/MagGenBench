@@ -299,7 +299,7 @@ Current publication analysis includes structural, magnetic-domain, PCA, energy-m
 
 ## Manuscript Figures
 
-Manuscript-selected publication artifacts are tracked under `paper/figures/`. Figures 1-6 cover the workflow, structural overview, magnetic domain, MP-only magnetic-reference screening and DFT validation, energy-magnetism landscape, and diversity/adaptation analysis. Figure 7 presents structural and chemical trade-offs, S1 Pareto efficiency, rank stability and Top-5 frequencies. Supplementary figures S1-S4 cover ten-set descriptor-space organization, eight-set descriptor-space organization, MP reference-space validation, and magnetic-branch agreement, respectively. Historical publication artifacts are retained under `paper/figures/legacy/`; exploratory previews, audits, projections, and regenerated figures remain under `reproduced/`.
+Main-text figures are tracked under `paper/figures/`, and selected supplementary figures and tables are under `paper/supporting_information/`. Figures 1-6 cover the workflow, structural overview, magnetic domain, MP-only magnetic-reference screening and DFT validation, energy-magnetism landscape, and diversity/adaptation analysis. Figure 7 presents structural and chemical trade-offs, S1 Pareto efficiency, rank stability and Top-5 frequencies. Supplementary figures S1-S4 cover ten-set descriptor-space organization, eight-set descriptor-space organization, MP reference-space validation, and magnetic-branch agreement, respectively. Historical publication artifacts are retained under `paper/figures/legacy/`; exploratory previews, audits, projections, and regenerated figures remain under `reproduced/`.
 
 ## Run Recipes
 

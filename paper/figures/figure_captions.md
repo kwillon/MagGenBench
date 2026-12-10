@@ -119,6 +119,8 @@ a different magnetic reference category.
 
 **Figure 5. Predicted energy above hull and magnetic polarization.** A shows the 11,210 candidates with complete Mode B estimates. B–F show the five generators. The nonnegative screening distance is max(0, signed reference hull distance). The vertical guide marks 100 meV/atom and the horizontal guide marks 0.5 T. I, in green, is the target region at energy ≤100 meV/atom and polarization ≥0.5 T. II, in ochre, has high polarization and higher energy. III, in blue, has low polarization and low energy. IV, in grey, has low polarization and higher energy. The hull axis uses a base-10 symmetric log scale with a linear threshold of 50 meV/atom. Circles show Base and triangles show FT or Refined. Open and filled diamonds show cohort medians, respectively. Arrows run from Base to FT or Refined medians. Medians use all complete cases. The main window leaves 931 observations outside the plot, including 655 outside only the energy range, 214 outside only the polarization range, and 62 outside both.
 
+Counts by generated set for all four regions are reported in [Table S11](../supporting_information/figure5_quadrant_distribution.md).
+
 ## Figure 6
 
 **Figure 6. Compound classes and chemical diversity after structural QC.**
