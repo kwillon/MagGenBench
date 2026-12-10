@@ -15,8 +15,13 @@ the unchanged numbered analysis stages under `tables/`.
 - `figure8/figure08_ablation_*_v2.csv`: controls dropping only the separate QC
   objective. Remaining yields retain their nominal denominator of 2000.
 - `figure8/scenario_sensitivity_publication.csv`: full-precision SI export.
-- `figure5_overlap/`: verified OVL/SWD, identities, directions and resampling arrays.
-  Stored metadata retains its original path strings and hashes.
+- `figure5_overlap/`: historical OVL/SWD₁ for 12,277 finite energy/moment
+  pairs, with identities, directions and resampling arrays. Stored metadata
+  retains its original path strings and hashes.
+- `figure5_overlap_mode_b/`: current Figure 5 and Table S8 OVL/SWD₁ for
+  11,210 complete Mode B energy/polarization pairs. Includes pairwise
+  estimates, grid sensitivity, resampling arrays and settings with source
+  hashes. Reproduce with `scripts/analysis/analyze_figure5_overlap_mode_b.py`.
 - `path_relocations.json`: exact original-to-current path map for historical
   provenance. Use `mvpipeline.analysis.artifact_paths.resolve_artifact_path` when
   reading historical metadata.

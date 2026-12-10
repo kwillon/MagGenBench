@@ -123,18 +123,12 @@ def heatmap(values, path, title, cmap, maximum=None):
     plt.close(fig)
 
 
-def run(source=FIGURE_SOURCE, output=OUTPUT, repeats=500, projections=128, seed=1984):
+def compare_families(z, groups, repeats=500, projections=128, seed=1984):
+    """Compare standardized family groups using the original resampling protocol."""
     if repeats < 500:
         raise ValueError("At least 500 bootstrap replicates required")
-    raw, paired = load_population(source)  # fail before writing outputs
-    z, mean, std = standardize(paired[[ENERGY, MOMENT]].to_numpy())
-    groups = [z[paired.family.eq(family)] for family in FAMILIES]
     sizes = [len(g) for g in groups]
-    assert sum(sizes) == 12277
-    output = Path(output)
-    output.mkdir(parents=True, exist_ok=True)
     directions = fixed_directions(projections, seed)
-    np.savetxt(output / "projection_directions.csv", directions, delimiter=",", header="energy,moment", comments="")
     grids = {b: common_edges(z, b) for b in RESOLUTIONS}
     indices = {b: [bin_indices(g, grids[b]) for g in groups] for b in RESOLUTIONS}
     masses = {b: [histogram_mass(i, b*b) for i in indices[b]] for b in RESOLUTIONS}
@@ -180,11 +174,24 @@ def run(source=FIGURE_SOURCE, output=OUTPUT, repeats=500, projections=128, seed=
         for p,(i,j) in enumerate(PAIRS):
             shift_rows.append(dict(bins=b, family_a=FAMILIES[i], family_b=FAMILIES[j],
                                    ovl=estimates[b][p], shifted_ovl=overlap(hist[i],hist[j])))
-    pd.DataFrame(shift_rows).to_csv(output / "grid_origin_sensitivity.csv", index=False)
+    samples = {"swd": boot_swd, **{f"ovl_{b}": boot_ovl[b] for b in RESOLUTIONS},
+               **{f"balanced_{b}": balanced[b] for b in RESOLUTIONS}}
+    return result, pd.DataFrame(shift_rows), samples, grids, directions
+
+
+def run(source=FIGURE_SOURCE, output=OUTPUT, repeats=500, projections=128, seed=1984):
+    raw, paired = load_population(source)
+    z, mean, std = standardize(paired[[ENERGY, MOMENT]].to_numpy())
+    groups = [z[paired.family.eq(family)] for family in FAMILIES]
+    sizes = [len(g) for g in groups]
+    assert sum(sizes) == 12277
+    result, shifts, samples, grids, directions = compare_families(z, groups, repeats, projections, seed)
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    np.savetxt(output / "projection_directions.csv", directions, delimiter=",", header="energy,moment", comments="")
+    shifts.to_csv(output / "grid_origin_sensitivity.csv", index=False)
     result.to_csv(output / "pairwise_overlap.csv", index=False)
-    np.savez_compressed(output / "resampling_distributions.npz", swd=boot_swd,
-                        **{f"ovl_{b}":boot_ovl[b] for b in RESOLUTIONS},
-                        **{f"balanced_{b}":balanced[b] for b in RESOLUTIONS})
+    np.savez_compressed(output / "resampling_distributions.npz", **samples)
     audit = raw.groupby("analysis_cohort").size().reindex(COHORTS).rename("source_rows").to_frame()
     audit["finite_pairs"] = EXPECTED
     audit["excluded"] = audit.source_rows-audit.finite_pairs
@@ -205,11 +212,11 @@ def run(source=FIGURE_SOURCE, output=OUTPUT, repeats=500, projections=128, seed=
     (output / "analysis_parameters.json").write_text(json.dumps(metadata,indent=2)+"\n",encoding="utf-8")
     ovl_matrix, swd_matrix = np.eye(5), np.zeros((5,5))
     for p,(i,j) in enumerate(PAIRS):
-        ovl_matrix[i,j] = ovl_matrix[j,i] = estimates[15][p]
-        swd_matrix[i,j] = swd_matrix[j,i] = swd[p]
+        ovl_matrix[i,j] = ovl_matrix[j,i] = result["ovl_15"].iat[p]
+        swd_matrix[i,j] = swd_matrix[j,i] = result["swd"].iat[p]
     heatmap(ovl_matrix,output / "overlap_matrix.pdf","Figure 5A: distribution overlap (15 x 15 bins)","Blues",1)
     heatmap(swd_matrix,output / "wasserstein_matrix.pdf",f"Figure 5A: sliced Wasserstein-1 ({projections} directions)","Purples")
-    write_summary(output,result,metadata,audit,pd.DataFrame(shift_rows))
+    write_summary(output,result,metadata,audit,shifts)
     print(result.to_string(index=False),flush=True)
     return result
 
