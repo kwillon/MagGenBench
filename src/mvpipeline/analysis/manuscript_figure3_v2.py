@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 
 from ..descriptors.figure3_ft import (
@@ -322,6 +323,7 @@ def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, aud
             axis.set_title(title, fontsize=17.15 if panel == "C" else 18, pad=10)
         else:
             axis.set_title(f"{panel}   {title}", loc="left", fontweight="bold", pad=10)
+    fraction_axes = []
     for column, (panel, variable, title) in enumerate(zip(
         ("A", "B"), VARIABLES[:2], ("3d transition-metal fraction", "Configured lanthanide fraction"),
     )):
@@ -352,7 +354,8 @@ def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, aud
                           + f"\nn+={int(audit.loc[cohort, panel + '_nonzero'])}")
         _boxplot(bottom, nonzero)
         _format_axis(bottom, labels)
-        bottom.set_ylabel("Atomic fraction\n(nonzero only)")
+        fraction_axes.append(bottom)
+        bottom.set_ylabel("Atomic fraction\n(nonzero only)" if layout_pdf else "Atomic fraction")
     ax = fig.add_subplot(outer[2, :])
     values = [
         df.loc[df["analysis_cohort"].eq(key) & df["magnetic_geometry_status"].eq("ok"),
@@ -366,8 +369,8 @@ def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, aud
         median.set_zorder(4)
     _format_axis(ax, [COHORT_LABELS[key].replace("\n", " ")
                       + f"\nn={int(audit.loc[key, 'C_applicable'])}" for key in COHORT_ORDER])
-    ax.set_ylabel("Magnetic-neighbor fraction")
-    format_title(ax, "C", "Local magnetic-neighbor environment (applicable records)")
+    ax.set_ylabel("Magnetic neighbor fraction")
+    format_title(ax, "C", "Local magnetic neighbor environment")
     if layout_pdf:
         for axis in fig.axes[1:]:
             axis.tick_params(axis="x", labelsize=11.15, pad=9)
@@ -375,7 +378,15 @@ def save_manuscript_figure3(df, *, output_dir=ANALYSIS_V2_FIGURE_OUTPUT_DIR, aud
             axis.yaxis.label.set_size(15.5)
             axis.yaxis.labelpad = 11
         with matplotlib.rc_context({"savefig.bbox": None}):
-            fig.savefig(layout_pdf, metadata={"CreationDate": None, "ModDate": None})
+            metadata = {"CreationDate": None, "ModDate": None}
+            # Lock the approved panel positions using the original label extents
+            # and the PDF renderer before drawing the shortened labels.
+            with BytesIO() as layout_pass:
+                fig.savefig(layout_pass, format="pdf", metadata=metadata)
+            fig.set_layout_engine("none")
+            for axis in fraction_axes:
+                axis.set_ylabel("Atomic fraction")
+            fig.savefig(layout_pdf, metadata=metadata)
         plt.close(fig)
         return layout_pdf
     paths = save_analysis_v2_figure_bundle(fig, output_dir, FIGURE_BASENAME,

@@ -31,6 +31,7 @@ def rows(path):
 def verify_artwork():
     actual = {}
     historical_layout = {}
+    superseded_layout = {}
     approved = {r["figure"]: r for r in rows(LAYOUT / "render_checks.csv")}
     records = rows(PAPER / "promotion_history.csv")
     for row in records:
@@ -49,6 +50,8 @@ def verify_artwork():
             assert sha == digest(resolve_artifact_path(preview))
             if preview.is_file():
                 assert sha == digest(preview)
+            if row["restore_commit"] and previous == path and preview.is_relative_to(LAYOUT):
+                superseded_layout[preview.relative_to(LAYOUT).as_posix()] = (path, old_sha)
             with pymupdf.open(path) as document:
                 page, = document
                 assert page.get_fonts()
@@ -78,6 +81,11 @@ def verify_artwork():
         sha, relative = line.split("  ", 1)
         layout_path = resolve_artifact_path(LAYOUT / relative)
         observed = digest(layout_path) if layout_path.is_file() else historical_layout.get(relative)
+        if relative in superseded_layout:
+            canonical, previous_sha = superseded_layout[relative]
+            if layout_path == canonical.resolve() and observed == actual[canonical] and sha == previous_sha:
+                # The frozen layout hash describes the Git-backed version before the latest promotion.
+                observed = previous_sha
         assert observed == sha, relative
     replaced = {Path(r["canonical_path"]) for r in records if r["restore_commit"]}
     frozen = [r for r in rows(LAYOUT / "input_integrity.csv") if Path(r["path"]) not in replaced]
