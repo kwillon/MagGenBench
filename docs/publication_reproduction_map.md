@@ -37,13 +37,28 @@ Its output path is separate from the canonical publication directory.
 The approved package under `release/generator_benchmark/layout_final/`
 retains its checksum manifest, PNGs, print proofs and historical promotion
 paths. The verifier resolves selected PDF paths to `paper/figures/` and
-checks the two superseded layout PDFs against the Git paths in the promotion
+checks superseded layout PDFs against the Git paths in the promotion
 history. The saved three-panel magnetic diagnostic is under
 `release/magnetization_supplement/`.
 New renders record their effective PDF in `render_checks.csv`. This points
 to the canonical PDF when the rendered bytes match and to the fresh output
 for a distinct candidate preview. The [repository architecture](../ARCHITECTURE.md#artifact-and-provenance-boundaries)
 shows which directories supply the active or historical results.
+
+## Supporting Information tables
+
+The [paper artifact index](../paper/README.md) links the standalone Markdown
+and CSV files. Table S8 uses the full set of 11,210 complete Mode B estimates
+from Figure 5, including points outside the plotted window. The
+[source registry](../tables/figure_sources/README.md) records the current
+and historical OVL/SWD₁ inputs. The Sections 3.6–3.7 audit uses the saved
+Figure 6–7 data and exports Tables S9 and S10 alongside its numerical checks.
+Run both scripts into review directories to compare with the saved tables.
+
+```powershell
+.venv/Scripts/python.exe scripts/analysis/analyze_figure5_overlap_mode_b.py --output-dir reproduced/validation/figure5_mode_b_recheck
+.venv/Scripts/python.exe scripts/analysis/audit_sections_36_37.py --output-dir reproduced/validation/sections_36_37_recheck
+```
 
 The original archived Figure 4 and its comparison rely on the saved MP-only
 scores and the SMACT 4.0.2 environment. Keep the environment and local
